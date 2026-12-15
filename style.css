@@ -6,3 +6,9 @@
 html,body{touch-action:manipulation;overscroll-behavior:none}.instruction{color:var(--muted);font-size:1rem;line-height:1.4;min-height:1.4em;margin:8px 0 0}
 
 body.timer-open{overflow:hidden;position:fixed;inset:0;width:100%;height:100dvh}.timer-view{height:calc(100dvh - 52px);max-height:calc(100dvh - 52px);overflow:hidden}.finish-panel{margin-top:18px}
+
+.timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:env(safe-area-inset-bottom)}
+.timer-actions .secondary{min-width:0;padding:13px 8px}
+.timer-actions .text-button{padding:13px 8px;border-radius:12px;background:rgba(255,179,176,.12)}
+.timer-main{min-height:0}
+@media(max-height:760px){.time{font-size:clamp(4.2rem,22vw,6.5rem);margin:6px 0}.instruction{font-size:.92rem}.progress{margin:8px 0 12px}}

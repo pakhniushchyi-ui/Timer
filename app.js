@@ -6,16 +6,16 @@ let timer = { id:null, settings:null, phase:'ready', set:1, cycle:1, remaining:0
 let audioContext = null;
 
 const personalProgram = [
-  { exercise:'Птица-собака', note:'Чередуйте стороны. Каждая задержка 15 секунд, всего 5 на сторону.', prep:10, work:15, shortRest:5, cycles:10, longRest:0, sets:1, voice:true },
-  { exercise:'Облегчённое скручивание', note:'5 подъёмов по 8 секунд. Голова и плечи чуть вверх, ладони под поясницей.', prep:10, work:40, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
-  { exercise:'Мёртвый жук', note:'Поочерёдно противоположные рука и нога, 8 на сторону, медленно.', prep:10, work:45, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
-  { exercise:'Глубокие приседания', note:'10 приседаний. Медленно вниз, без отскока внизу, колени по направлению носков.', prep:10, work:45, shortRest:30, cycles:2, longRest:60, sets:2, voice:true },
-  { exercise:'Наклон с ровной спиной', note:'10–12 наклонов. Таз назад, колени чуть согнуты, спина ровная.', prep:10, work:45, shortRest:30, cycles:2, longRest:60, sets:2, voice:true },
-  { exercise:'Мост с подъёмом ноги', note:'Таз вверх и держим. Поочерёдно поднимайте ногу, 6–8 на сторону. Таз не перекашивать.', prep:10, work:40, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
-  { exercise:'Подъём ноги лёжа на животе', note:'Поочерёдно ноги, 8 на сторону, невысоко и легко.', prep:10, work:40, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
-  { exercise:'Боковая планка', note:'Обычная, не с колен. Чередуйте стороны, 5 раз по 15 секунд.', prep:10, work:15, shortRest:10, cycles:10, longRest:0, sets:1, voice:true },
-  { exercise:'Отжимания от пола', note:'8–10 отжиманий. Тело одной линией, поясницу не прогибать.', prep:10, work:45, shortRest:60, cycles:2, longRest:0, sets:1, voice:true },
-  { exercise:'Планка', note:'Держите 60 секунд. Тело одной линией, таз не проваливается.', prep:10, work:60, shortRest:30, cycles:2, longRest:0, sets:1, voice:true, cue15:'Держись! Осталось пятнадцать секунд.' }
+  { exercise:'Птица-собака', note:'Чередуйте стороны, 6 задержек по 10 секунд на сторону. Кулак сжать, таз не разворачивать.', prep:10, work:10, shortRest:3, cycles:12, longRest:0, sets:1, voice:true },
+  { exercise:'Касания пяток', note:'20 касаний, по 10 на сторону. Лопатки чуть вверх, движение небольшое, без рывков.', prep:10, work:40, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Мёртвый жук', note:'8 на сторону, медленно. Ногу выпрямлять почти полностью, поясницу не отрывать от пола.', prep:10, work:50, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Глубокие приседания с гантелью', note:'12 приседаний, гантель у груди. Медленно вниз, без отскока, вес подобрать с запасом.', prep:10, work:50, shortRest:45, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Наклон с гантелями', note:'12 наклонов. Гантели вдоль ног, таз назад, спина ровная. Вес лёгкий или средний, без боли.', prep:10, work:50, shortRest:45, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Мост с подъёмом ноги', note:'Таз вверх и держим. Поочерёдно ноги, 8 на сторону. Таз не перекашивать.', prep:10, work:45, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Перенос гантели в одной руке', note:'Гантель в одной руке, ходите по комнате. Корпус ровно, не наклоняться за весом. Смена руки каждый подход.', prep:10, work:40, shortRest:20, cycles:1, longRest:0, sets:4, voice:true },
+  { exercise:'Боковая планка', note:'Обычная, не с колен. Чередуйте стороны, 5 раз по 20 секунд на сторону.', prep:10, work:20, shortRest:5, cycles:10, longRest:0, sets:1, voice:true },
+  { exercise:'Отжимания от пола', note:'10–12 отжиманий. Тело одной линией, поясницу не прогибать.', prep:10, work:45, shortRest:60, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Планка', note:'Держите 45 секунд. Тело одной линией, таз не проваливается.', prep:10, work:45, shortRest:30, cycles:1, longRest:0, sets:3, voice:true, cue15:'Держись! Осталось пятнадцать секунд.' }
 ];
 let programQueue = [], programIndex = 0, wakeLock = null;
 async function requestWakeLock() { try { if('wakeLock' in navigator && timer.running) wakeLock=await navigator.wakeLock.request('screen'); } catch(e) {} }
