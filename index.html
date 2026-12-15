@@ -13,7 +13,14 @@
   <main class="app">
     <section id="libraryView" class="view">
       <header class="top"><div><p class="eyebrow">ТРЕНИРОВКИ</p><h1>Мои упражнения</h1></div><button id="addWorkout" class="round-add" aria-label="Добавить упражнение">+</button></header>
-      <p class="intro">Выберите упражнение и нажмите ▶. Его настройки можно изменить в любой момент.</p>
+      <section class="personal">
+        <p class="eyebrow">ПЕРСОНАЛЬНАЯ ПРОГРАММА</p>
+        <h2>Моя тренировка для спины</h2>
+        <p class="card-info">Полный комплекс примерно на 48 минут: разминка, кор, сила без рюкзака и растяжка. Нажмите play — дальше приложение само называет упражнения, работу, отдых и следующее упражнение.</p>
+        <button id="playPersonal" class="play wide-play">▶ Начать тренировку</button>
+        <p class="hint">Правило: боль во время упражнения не выше 3 из 10. Если боль растёт или отдаёт в ногу — пропустите упражнение или остановите тренировку.</p>
+      </section>
+      <p class="intro">Или выберите своё упражнение и нажмите ▶. Его настройки можно изменить в любой момент.</p>
       <div id="workoutList" class="workout-list"></div>
     </section>
 
@@ -44,7 +51,12 @@
         <p id="progress" class="progress">Подход 1 из 3 · Повтор 1 из 4</p>
         <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
       </div>
-      <div class="timer-actions"><button id="pause" class="secondary">Пауза</button><button id="stop" class="text-button">Закончить</button></div>
+      <div class="timer-actions"><button id="pause" class="secondary">Пауза</button><button id="skip" class="secondary">Пропустить</button><button id="plusTen" class="secondary">+10 сек</button><button id="stop" class="text-button">Стоп</button></div>
+      <section id="painPanel" class="pain-panel hidden">
+        <p><strong>Как спина сейчас?</strong> Оцените боль от 0 до 10.</p>
+        <div id="painButtons" class="pain-buttons"></div>
+        <p id="painSaved" class="hint"></p>
+      </section>
       <p class="notice">На iPhone таймер и звук могут быть приостановлены, если свернуть Safari или заблокировать экран.</p>
     </section>
   </main>
