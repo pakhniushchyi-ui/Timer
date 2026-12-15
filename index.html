@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#101827">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <title>Мой таймер</title>
 </head>
 <body>
@@ -16,7 +16,7 @@
       <section class="personal">
         <p class="eyebrow">ПЕРСОНАЛЬНАЯ ПРОГРАММА</p>
         <h2>Моя тренировка для спины</h2>
-        <p class="card-info">Полный комплекс примерно на 48 минут: разминка, кор, сила без рюкзака и растяжка. Нажмите play — дальше приложение само называет упражнения, работу, отдых и следующее упражнение.</p>
+        <p class="card-info">Силовая тренировка примерно на 42 минуты: кор, спина, ноги и отжимания от пола. Разминку и растяжку делайте отдельно перед стартом. Нажмите play — приложение само называет упражнение, повторения или задержку, отдых и следующее упражнение.</p>
         <button id="playPersonal" class="play wide-play">▶ Начать тренировку</button>
         <p class="hint">Правило: боль во время упражнения не выше 3 из 10. Если боль растёт или отдаёт в ногу — пропустите упражнение или остановите тренировку.</p>
       </section>
@@ -48,6 +48,7 @@
         <p id="phase" class="phase">Подготовка</p>
         <div id="time" class="time">00:10</div>
         <p id="status" class="status">Приготовьтесь</p>
+        <p id="instruction" class="instruction"></p>
         <p id="progress" class="progress">Подход 1 из 3 · Повтор 1 из 4</p>
         <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
       </div>
@@ -56,11 +57,12 @@
         <p><strong>Как спина сейчас?</strong> Оцените боль от 0 до 10.</p>
         <div id="painButtons" class="pain-buttons"></div>
         <p id="painSaved" class="hint"></p>
+        <button id="closePain" class="primary wide" type="button">Готово</button>
       </section>
       <p class="notice">На iPhone таймер и звук могут быть приостановлены, если свернуть Safari или заблокировать экран.</p>
     </section>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
 
