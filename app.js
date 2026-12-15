@@ -5,6 +5,30 @@ let workouts = [], editingId = null;
 let timer = { id:null, settings:null, phase:'ready', set:1, cycle:1, remaining:0, duration:0, endAt:0, interval:null, running:false, halfway:false, lastCountdown:Infinity, lastWorkCountdown:Infinity, readyWarning:false };
 let audioContext = null;
 
+const personalProgram = [
+  { exercise:'Лёгкая ходьба на месте', note:'Идите спокойно, руки свободно. Разогреваемся.', prep:10, work:120, shortRest:0, cycles:1, longRest:0, sets:1, voice:true },
+  { exercise:'Кошка-верблюд', note:'На четвереньках медленно округляйте и прогибайте спину без боли.', prep:10, work:40, shortRest:15, cycles:2, longRest:0, sets:1, voice:true },
+  { exercise:'Наклон таза у стены', note:'Ноги на ширине плеч, колени слегка согнуты. Таз назад, спина ровная.', prep:15, work:45, shortRest:20, cycles:2, longRest:0, sets:1, voice:true },
+  { exercise:'Облегчённое скручивание', note:'Лёжа на спине, ладони под поясницей. Поднимайте только голову и плечи совсем немного.', prep:15, work:30, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
+  { exercise:'Боковая планка с колен', note:'Сначала одна сторона, потом другая. Тело одной линией, таз не проваливается.', prep:15, work:25, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
+  { exercise:'Птица-собака', note:'На четвереньках вытягивайте противоположные руку и ногу. Спина неподвижна.', prep:15, work:40, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
+  { exercise:'Подъём со стула без рук', note:'Вставайте со стула без помощи рук и медленно садитесь обратно.', prep:15, work:45, shortRest:30, cycles:2, longRest:60, sets:2, voice:true },
+  { exercise:'Ягодичный мост', note:'Лёжа на спине поднимайте таз ягодицами. Рёбра не задирайте.', prep:10, work:45, shortRest:20, cycles:2, longRest:45, sets:2, voice:true },
+  { exercise:'Наклон с ровной спиной', note:'Как у стены: таз назад, колени слегка согнуты, спина ровная. Работают ягодицы и бёдра.', prep:15, work:45, shortRest:25, cycles:2, longRest:45, sets:2, voice:true },
+  { exercise:'Подъём ноги лёжа на животе', note:'По одной ноге, совсем невысоко и легко. Поясницу сильно не прогибайте.', prep:15, work:30, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
+  { exercise:'Отжимания от стола', note:'Руки на столе, тело одной линией. Опускайтесь и выжимайте себя вверх.', prep:10, work:40, shortRest:30, cycles:2, longRest:45, sets:2, voice:true },
+  { exercise:'Подъёмы на носки', note:'Держитесь за стену или стул. Медленно вверх и медленно вниз.', prep:10, work:40, shortRest:20, cycles:2, longRest:0, sets:1, voice:true },
+  { exercise:'Растяжка ягодичной мышцы', note:'Лёжа на спине, сначала одна сторона, потом другая. Без боли.', prep:15, work:40, shortRest:10, cycles:2, longRest:0, sets:1, voice:true },
+  { exercise:'Растяжка задней поверхности бедра', note:'Сначала одна нога, потом другая. Спина ровная, тянитесь мягко.', prep:10, work:40, shortRest:10, cycles:2, longRest:0, sets:1, voice:true },
+  { exercise:'Растяжка сгибателей бедра', note:'Выпад с опорой, сначала одна сторона, потом другая. Таз слегка подкрутите.', prep:10, work:40, shortRest:10, cycles:2, longRest:0, sets:1, voice:true },
+  { exercise:'Дыхание и расслабление', note:'Лёжа или стоя. Медленный вдох и длинный выдох. Плечи опустите.', prep:10, work:90, shortRest:0, cycles:1, longRest:0, sets:1, voice:true }
+];
+let programQueue = [], programIndex = 0, wakeLock = null;
+async function requestWakeLock() { try { if('wakeLock' in navigator && timer.running) wakeLock=await navigator.wakeLock.request('screen'); } catch(e) {} }
+async function releaseWakeLock() { try { await wakeLock?.release(); } catch(e) {} wakeLock=null; }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && timer.running) requestWakeLock(); });
+
+
 function makeId() { return `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
 function number(id, min) { const value = Number($(id).value); return Number.isFinite(value) ? Math.max(min, Math.floor(value)) : min; }
 function readForm() { return { exercise:$('exercise').value.trim() || 'Упражнение', prep:number('prep',0), work:number('work',1), shortRest:number('shortRest',0), cycles:number('cycles',1), longRest:number('longRest',0), sets:number('sets',1), voice:$('voice').checked }; }
@@ -34,12 +58,12 @@ function addWorkout() { editingId=null; writeForm({...defaultSettings,exercise:'
 function submitEditor(event) { event.preventDefault(); const settings=readForm(); if(editingId) workouts=workouts.map((workout) => workout.id===editingId ? {...workout,settings} : workout); else workouts.push({id:makeId(),settings}); save(); renderLibrary(); show('libraryView'); }
 function deleteWorkout(id) { const item=workouts.find((workout)=>workout.id===id); if(!item || !confirm(`Удалить «${item.settings.exercise}»?`)) return; workouts=workouts.filter((workout)=>workout.id!==id); save(); renderLibrary(); }
 function format(seconds) { return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`; }
-function phaseText() { return ({ prep:'Подготовка', work:'Работа', short:'Отдых', long:'Большой отдых', done:'Упражнение закончено' })[timer.phase] || ''; }
-function statusText() { return ({ prep:'Приготовьтесь', work:'Работаем', short:'Отдыхаем', long:'Отдыхаем между подходами', done:'Отличная работа!' })[timer.phase] || ''; }
+function phaseText() { return ({ prep:'Подготовка', work:'Работа', short:'Отдых', long:'Большой отдых', done:'Упражнение закончено', stopped:'Тренировка остановлена' })[timer.phase] || ''; }
+function statusText() { return ({ prep:'Приготовьтесь', work:'Работаем', short:'Отдыхаем', long:'Отдыхаем между подходами', done:'Отличная работа!', stopped:'Без фанфар. Отдохните.' })[timer.phase] || ''; }
 function updateTimer() {
   const s=timer.settings; if(!s) return;
   $('timerName').textContent=s.exercise; $('phase').textContent=phaseText(); $('time').textContent=format(timer.remaining); $('status').textContent=statusText();
-  $('progress').textContent=timer.phase==='done' ? `Выполнено: ${s.sets} подхода` : `Подход ${timer.set} из ${s.sets} · Повтор ${timer.cycle} из ${s.cycles}`;
+  $('progress').textContent=(timer.phase==='done'||timer.phase==='stopped') ? (programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length}` : `Подходов: ${s.sets}`) : `${programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length} · ` : ''}Подход ${timer.set} из ${s.sets} · Повтор ${timer.cycle} из ${s.cycles}`;
   $('barFill').style.width=`${timer.duration ? Math.max(0,Math.min(100,100*(timer.duration-timer.remaining)/timer.duration)) : 100}%`;
   $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; $('pause').textContent=timer.running?'Пауза':'Продолжить';
 }
@@ -71,10 +95,11 @@ function soundCue(kind) {
 function voice(text, sound='none') {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
   soundCue(sound);
-  if(timer.settings?.voice && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(text)); }
+  if(timer.settings?.voice && 'speechSynthesis' in window) { speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ru-RU'; utterance.rate=.95; const russian=speechSynthesis.getVoices().find((v)=>v.lang && v.lang.toLowerCase().startsWith('ru')); if(russian) utterance.voice=russian; speechSynthesis.speak(utterance); }
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
+function prepCue(prefix='Подготовка') { const s=timer.settings; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''}`; }
 function nextPhase() {
   const s=timer.settings;
   if(timer.phase==='prep') return enter('work',s.work,'Старт','start');
@@ -96,15 +121,29 @@ function tick() {
 }
 function startWorkout(id) {
   const item=workouts.find((workout)=>workout.id===id); if(!item) return;
-  timer={id,settings:structuredClone(item.settings),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false}; ensureAudio(); show('timerView');
-  if(timer.settings.prep>0) enter('prep',timer.settings.prep,'Подготовка'); else enter('work',timer.settings.work,'Старт','start');
+  programQueue=[]; programIndex=0; $('painPanel').classList.add('hidden'); timer={id,settings:structuredClone(item.settings),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false}; ensureAudio(); show('timerView'); requestWakeLock();
+  if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue()); else enter('work',timer.settings.work,'Старт','start');
   timer.interval=setInterval(tick,200); updateTimer();
 }
-function pauseResume() { if(timer.phase==='done') return; if(timer.running) { timer.running=false; clearInterval(timer.interval); timer.interval=null; if('speechSynthesis' in window) speechSynthesis.cancel(); } else { timer.running=true; ensureAudio(); timer.endAt=Date.now()+timer.remaining*1000; timer.interval=setInterval(tick,200); } updateTimer(); }
-function finish() { clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='done'; timer.remaining=0; voice('Упражнение закончено','final'); updateTimer(); }
-function exitTimer() { clearInterval(timer.interval); timer.interval=null; timer.running=false; if('speechSynthesis' in window) speechSynthesis.cancel(); renderLibrary(); show('libraryView'); }
+function startPersonal() {
+  programQueue=structuredClone(personalProgram); programIndex=0; $('painPanel').classList.add('hidden');
+  timer={id:'personal',settings:structuredClone(programQueue[0]),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false};
+  ensureAudio(); show('timerView'); requestWakeLock();
+  if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue('Начинаем тренировку для спины. Подготовка')); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start');
+  timer.interval=setInterval(tick,200); updateTimer();
+}
+function pauseResume() { if(timer.phase==='done' || timer.phase==='stopped') return; if(timer.running) { timer.running=false; clearInterval(timer.interval); timer.interval=null; releaseWakeLock(); if('speechSynthesis' in window) speechSynthesis.cancel(); } else { timer.running=true; ensureAudio(); requestWakeLock(); timer.endAt=Date.now()+timer.remaining*1000; timer.interval=setInterval(tick,200); } updateTimer(); }
+function showPainPanel(completed) { $('painPanel').classList.remove('hidden'); $('painSaved').textContent=''; $('painButtons').innerHTML=Array.from({length:11},(_,n)=>`<button type="button" data-pain="${n}">${n}</button>`).join(''); $('painButtons').querySelectorAll('button').forEach((button)=>button.addEventListener('click',()=>{ const pain=Number(button.dataset.pain); const log=JSON.parse(localStorage.getItem('timerPainLog') || '[]'); log.push({date:new Date().toISOString(),exercise:timer.settings?.exercise || '',program:programQueue.length>0,completed,pain}); localStorage.setItem('timerPainLog',JSON.stringify(log)); $('painButtons').querySelectorAll('button').forEach((b)=>b.classList.toggle('selected',b===button)); $('painSaved').textContent=`Сохранено: боль ${pain} из 10.`; })); }
+function finish() {
+  if(programQueue.length && programIndex<programQueue.length-1) { programIndex++; timer.settings=structuredClone(programQueue[programIndex]); timer.set=1; timer.cycle=1; if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue('Следующее упражнение')); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start'); return; }
+  clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='done'; timer.remaining=0; releaseWakeLock(); voice(programQueue.length ? 'Тренировка закончена. Отличная работа' : 'Упражнение закончено','final'); updateTimer(); showPainPanel(true);
+}
+function stopWorkout() { if(timer.phase==='done' || timer.phase==='stopped') return; clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='stopped'; releaseWakeLock(); if('speechSynthesis' in window) speechSynthesis.cancel(); voice('Тренировка остановлена'); updateTimer(); showPainPanel(false); }
+function skipPhase() { if(!timer.running || timer.phase==='done' || timer.phase==='stopped') return; ensureAudio(); nextPhase(); }
+function addTenSeconds() { if(!timer.running || timer.phase==='done' || timer.phase==='stopped') return; timer.remaining+=10; timer.duration+=10; timer.endAt+=10000; if(timer.remaining>3) { timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; } updateTimer(); }
+function exitTimer() { clearInterval(timer.interval); timer.interval=null; timer.running=false; releaseWakeLock(); programQueue=[]; programIndex=0; if('speechSynthesis' in window) speechSynthesis.cancel(); renderLibrary(); show('libraryView'); }
 
 $('addWorkout').addEventListener('click',addWorkout); $('backToLibrary').addEventListener('click',()=>{renderLibrary();show('libraryView')}); $('editorForm').addEventListener('submit',submitEditor);
 $('workoutList').addEventListener('click',(event)=>{ const button=event.target.closest('button[data-action]'); if(!button) return; const {action,id}=button.dataset; if(action==='play') startWorkout(id); if(action==='edit') editWorkout(id); if(action==='delete') deleteWorkout(id); });
-$('pause').addEventListener('click',pauseResume); $('stop').addEventListener('click',finish); $('exitTimer').addEventListener('click',exitTimer); restore();
+$('playPersonal').addEventListener('click',startPersonal); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('plusTen').addEventListener('click',addTenSeconds); $('stop').addEventListener('click',stopWorkout); $('exitTimer').addEventListener('click',exitTimer); restore();
 
