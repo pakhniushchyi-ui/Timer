@@ -12,3 +12,7 @@ body.timer-open{overflow:hidden;position:fixed;inset:0;width:100%;height:100dvh}
 .timer-actions .text-button{padding:13px 8px;border-radius:12px;background:rgba(255,179,176,.12)}
 .timer-main{min-height:0}
 @media(max-height:760px){.time{font-size:clamp(4.2rem,22vw,6.5rem);margin:6px 0}.instruction{font-size:.92rem}.progress{margin:8px 0 12px}}
+
+body.timer-open .app{height:100dvh;min-height:0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+body.timer-open .timer-view{height:100%;max-height:none;min-height:0}
+.finish-panel{margin-top:14px;padding-bottom:env(safe-area-inset-bottom)}

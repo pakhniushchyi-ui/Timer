@@ -6,14 +6,14 @@ let timer = { id:null, settings:null, phase:'ready', set:1, cycle:1, remaining:0
 let audioContext = null;
 
 const personalProgram = [
-  { exercise:'Птица-собака', note:'Встаньте на четвереньки. Чередуйте стороны: противоположные рука и нога, задержка 10 секунд, 6 раз на сторону.', prep:25, work:10, shortRest:3, cycles:12, longRest:0, sets:1, voice:true },
-  { exercise:'Касания пяток лёжа', note:'Лягте на спину, колени согнуты. Лопатки чуть вверх, поочерёдно касайтесь пяток. Всего 20 касаний.', prep:20, work:40, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
-  { exercise:'Мёртвый жук лёжа', note:'Лягте на спину, руки вверх. Поочерёдно противоположные рука и нога, 8 раз на сторону, медленно.', prep:20, work:50, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Птица-собака', note:'Встаньте на четвереньки. Противоположные рука и нога вперёд и назад, задержка 10 секунд. Всего 6 раз на каждую сторону.', restCue:'Меняем сторону', prep:25, work:10, shortRest:3, cycles:12, longRest:0, sets:1, voice:true },
+  { exercise:'Касания пяток лёжа', note:'Лягте на спину, колени согнуты. Голову, лопатки и грудь чуть приподнимите. Медленно касайтесь пяток: лево, право, по 10 раз на сторону.', prep:20, work:40, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Мёртвый жук с касанием пяткой', note:'Лягте на спину, ноги согнуты под прямым углом. Голову и лопатки чуть приподнимите. Медленно опускайте пятку к полу, по 8 раз на сторону. Поясница прижата к полу.', prep:20, work:50, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
   { exercise:'Глубокие приседания с гантелью', note:'Встаньте и возьмите гантель 5 килограммов у груди. 12 глубоких приседаний, медленно, без отскока внизу.', prep:30, work:50, shortRest:45, cycles:1, longRest:0, sets:3, voice:true },
   { exercise:'Румынская тяга с гантелями', note:'Возьмите две гантели. Колени чуть согнуты, таз назад, гантели вдоль ног вниз. 12 повторений.', prep:25, work:50, shortRest:45, cycles:1, longRest:0, sets:3, voice:true },
   { exercise:'Ягодичный мост с подъёмом ноги', note:'Лягте на спину и поднимите таз. Держите таз наверху и поочерёдно поднимайте ногу, 8 раз на сторону.', prep:25, work:45, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
-  { exercise:'Отведение ноги назад стоя', note:'Встаньте и держитесь за стул. Медленно отводите прямую ногу назад, по 10 раз на сторону. Поясницу не прогибать.', prep:25, work:50, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
-  { exercise:'Боковая планка на локте', note:'Лягте на бок с опорой на локоть. Чередуйте стороны: 5 задержек по 20 секунд на каждую сторону.', prep:25, work:20, shortRest:5, cycles:10, longRest:0, sets:1, voice:true },
+  { exercise:'Подъём ноги лёжа на животе', note:'Лягте на живот, лоб на руках. Медленно поднимайте прямую ногу невысоко, по 10 раз на сторону. Таз прижат к полу, поясницу не прогибать.', prep:25, work:50, shortRest:30, cycles:1, longRest:0, sets:3, voice:true },
+  { exercise:'Боковая планка на локте', note:'Лягте на бок с опорой на локоть. Держите 20 секунд, затем смена стороны. Всего 5 раз на каждую сторону.', restCue:'Стоп. Меняем сторону', prep:25, work:20, shortRest:5, cycles:10, longRest:0, sets:1, voice:true },
   { exercise:'Отжимания от пола', note:'Примите упор лёжа. 10–12 отжиманий, тело одной линией, поясницу не прогибать.', prep:20, work:45, shortRest:60, cycles:1, longRest:0, sets:3, voice:true },
   { exercise:'Планка на локтях', note:'Опора на локти и носки. Держите 45 секунд, тело одной линией, таз не проваливается.', prep:20, work:45, shortRest:30, cycles:1, longRest:0, sets:3, voice:true, cue15:'Держись! Осталось пятнадцать секунд.' }
 ];
@@ -98,7 +98,7 @@ function nextPhase() {
   const s=timer.settings;
   if(timer.phase==='prep') return enter('work',s.work,'Старт','start');
   if(timer.phase==='work') {
-    if(timer.cycle<s.cycles) { if(s.shortRest>0) return enter('short',s.shortRest,'Стоп. Отдых','stop'); timer.cycle++; return enter('work',s.work,'Старт','start'); }
+    if(timer.cycle<s.cycles) { if(s.shortRest>0) return enter('short',s.shortRest,s.restCue || 'Стоп. Отдых','stop'); timer.cycle++; return enter('work',s.work,'Старт','start'); }
     if(timer.set<s.sets) { if(s.longRest>0) return enter('long',s.longRest,`${timer.set} подход окончен. Отдых`,'stop'); timer.set++; timer.cycle=1; return enter('work',s.work,'Старт','start'); }
     return finish();
   }
