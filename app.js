@@ -6,22 +6,16 @@ let timer = { id:null, settings:null, phase:'ready', set:1, cycle:1, remaining:0
 let audioContext = null;
 
 const personalProgram = [
-  { exercise:'Лёгкая ходьба на месте', note:'Идите спокойно, руки свободно. Разогреваемся.', prep:10, work:120, shortRest:0, cycles:1, longRest:0, sets:1, voice:true },
-  { exercise:'Кошка-верблюд', note:'На четвереньках медленно округляйте и прогибайте спину без боли.', prep:10, work:40, shortRest:15, cycles:2, longRest:0, sets:1, voice:true },
-  { exercise:'Наклон таза у стены', note:'Ноги на ширине плеч, колени слегка согнуты. Таз назад, спина ровная.', prep:15, work:45, shortRest:20, cycles:2, longRest:0, sets:1, voice:true },
-  { exercise:'Облегчённое скручивание', note:'Лёжа на спине, ладони под поясницей. Поднимайте только голову и плечи совсем немного.', prep:15, work:30, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
-  { exercise:'Боковая планка с колен', note:'Сначала одна сторона, потом другая. Тело одной линией, таз не проваливается.', prep:15, work:25, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
-  { exercise:'Птица-собака', note:'На четвереньках вытягивайте противоположные руку и ногу. Спина неподвижна.', prep:15, work:40, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
-  { exercise:'Подъём со стула без рук', note:'Вставайте со стула без помощи рук и медленно садитесь обратно.', prep:15, work:45, shortRest:30, cycles:2, longRest:60, sets:2, voice:true },
-  { exercise:'Ягодичный мост', note:'Лёжа на спине поднимайте таз ягодицами. Рёбра не задирайте.', prep:10, work:45, shortRest:20, cycles:2, longRest:45, sets:2, voice:true },
-  { exercise:'Наклон с ровной спиной', note:'Как у стены: таз назад, колени слегка согнуты, спина ровная. Работают ягодицы и бёдра.', prep:15, work:45, shortRest:25, cycles:2, longRest:45, sets:2, voice:true },
-  { exercise:'Подъём ноги лёжа на животе', note:'По одной ноге, совсем невысоко и легко. Поясницу сильно не прогибайте.', prep:15, work:30, shortRest:15, cycles:2, longRest:45, sets:2, voice:true },
-  { exercise:'Отжимания от стола', note:'Руки на столе, тело одной линией. Опускайтесь и выжимайте себя вверх.', prep:10, work:40, shortRest:30, cycles:2, longRest:45, sets:2, voice:true },
-  { exercise:'Подъёмы на носки', note:'Держитесь за стену или стул. Медленно вверх и медленно вниз.', prep:10, work:40, shortRest:20, cycles:2, longRest:0, sets:1, voice:true },
-  { exercise:'Растяжка ягодичной мышцы', note:'Лёжа на спине, сначала одна сторона, потом другая. Без боли.', prep:15, work:40, shortRest:10, cycles:2, longRest:0, sets:1, voice:true },
-  { exercise:'Растяжка задней поверхности бедра', note:'Сначала одна нога, потом другая. Спина ровная, тянитесь мягко.', prep:10, work:40, shortRest:10, cycles:2, longRest:0, sets:1, voice:true },
-  { exercise:'Растяжка сгибателей бедра', note:'Выпад с опорой, сначала одна сторона, потом другая. Таз слегка подкрутите.', prep:10, work:40, shortRest:10, cycles:2, longRest:0, sets:1, voice:true },
-  { exercise:'Дыхание и расслабление', note:'Лёжа или стоя. Медленный вдох и длинный выдох. Плечи опустите.', prep:10, work:90, shortRest:0, cycles:1, longRest:0, sets:1, voice:true }
+  { exercise:'Облегчённое скручивание', note:'5 подъёмов по 8 секунд. Голова и плечи чуть вверх, ладони под поясницей.', prep:10, work:40, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
+  { exercise:'Птица-собака', note:'Чередуйте стороны. Каждая задержка 15 секунд, всего 5 на сторону.', prep:10, work:15, shortRest:5, cycles:10, longRest:0, sets:1, voice:true },
+  { exercise:'Подъём со стула без рук', note:'10–12 раз. Встали без рук, медленно сели.', prep:10, work:45, shortRest:30, cycles:2, longRest:60, sets:2, voice:true },
+  { exercise:'Боковая планка', note:'Обычная, не с колен. Чередуйте стороны, 5 раз по 15 секунд.', prep:10, work:15, shortRest:10, cycles:10, longRest:0, sets:1, voice:true },
+  { exercise:'Наклон с ровной спиной', note:'10–12 наклонов. Таз назад, колени чуть согнуты, спина ровная.', prep:10, work:45, shortRest:30, cycles:2, longRest:60, sets:2, voice:true },
+  { exercise:'Мёртвый жук', note:'Поочерёдно противоположные рука и нога, 8 на сторону, медленно.', prep:10, work:45, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
+  { exercise:'Мост с подъёмом ноги', note:'Таз вверх, поочерёдно поднимайте ногу, 6–8 на сторону. Таз не перекашивать.', prep:10, work:40, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
+  { exercise:'Планка', note:'Держите 60 секунд. Тело одной линией, таз не проваливается.', prep:10, work:60, shortRest:30, cycles:2, longRest:0, sets:1, voice:true },
+  { exercise:'Подъём ноги лёжа на животе', note:'Поочерёдно ноги, 8 на сторону, невысоко и легко.', prep:10, work:40, shortRest:20, cycles:2, longRest:60, sets:2, voice:true },
+  { exercise:'Отжимания от пола', note:'8–10 отжиманий. Тело одной линией, поясницу не прогибать.', prep:10, work:45, shortRest:60, cycles:2, longRest:0, sets:1, voice:true }
 ];
 let programQueue = [], programIndex = 0, wakeLock = null;
 async function requestWakeLock() { try { if('wakeLock' in navigator && timer.running) wakeLock=await navigator.wakeLock.request('screen'); } catch(e) {} }
@@ -62,7 +56,7 @@ function phaseText() { return ({ prep:'Подготовка', work:'Работа
 function statusText() { return ({ prep:'Приготовьтесь', work:'Работаем', short:'Отдыхаем', long:'Отдыхаем между подходами', done:'Отличная работа!', stopped:'Без фанфар. Отдохните.' })[timer.phase] || ''; }
 function updateTimer() {
   const s=timer.settings; if(!s) return;
-  $('timerName').textContent=s.exercise; $('phase').textContent=phaseText(); $('time').textContent=format(timer.remaining); $('status').textContent=statusText();
+  $('timerName').textContent=s.exercise; $('phase').textContent=phaseText(); $('time').textContent=format(timer.remaining); $('status').textContent=statusText(); $('instruction').textContent=timer.settings.note || '';
   $('progress').textContent=(timer.phase==='done'||timer.phase==='stopped') ? (programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length}` : `Подходов: ${s.sets}`) : `${programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length} · ` : ''}Подход ${timer.set} из ${s.sets} · Повтор ${timer.cycle} из ${s.cycles}`;
   $('barFill').style.width=`${timer.duration ? Math.max(0,Math.min(100,100*(timer.duration-timer.remaining)/timer.duration)) : 100}%`;
   $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; $('pause').textContent=timer.running?'Пауза':'Продолжить';
@@ -87,10 +81,10 @@ function tone(frequency, delay=0, duration=.12, volume=.07) {
 }
 function soundCue(kind) {
   if(kind==='countUp') return; // отдельные пипы 3-2-1 звучат в tick()
-  if(kind==='start') tone(1040,0,.18,.08);
-  else if(kind==='stop') tone(520,0,.2,.08);
-  else if(kind==='ready') tone(540,0,.28,.055);
-  else if(kind==='final') { tone(660,0,.16,.07); tone(880,.16,.16,.07); tone(1100,.32,.3,.08); }
+  if(kind==='start') tone(1040,0,.2,.18);
+  else if(kind==='stop') tone(520,0,.22,.18);
+  else if(kind==='ready') tone(540,0,.28,.14);
+  else if(kind==='final') { tone(660,0,.16,.16); tone(880,.16,.16,.16); tone(1100,.32,.3,.18); }
 }
 function voice(text, sound='none') {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
@@ -114,9 +108,9 @@ function nextPhase() {
 function tick() {
   timer.remaining=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000));
   if(timer.phase==='work' && !timer.halfway && timer.duration>6 && timer.remaining>3 && timer.remaining<=timer.duration/2) { timer.halfway=true; voice('Половина'); }
-  if(timer.phase==='work' && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastWorkCountdown) { timer.lastWorkCountdown=timer.remaining; tone({3:920,2:760,1:620}[timer.remaining],0,.11,.07); }
+  if(timer.phase==='work' && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastWorkCountdown) { timer.lastWorkCountdown=timer.remaining; tone({3:920,2:760,1:620}[timer.remaining],0,.14,.17); }
   if(timer.phase==='long' && !timer.readyWarning && timer.duration>10 && timer.remaining>3 && timer.remaining<=10) { timer.readyWarning=true; voice('Приготовься','ready'); }
-  if(isRest() && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining],0,.11,.07); }
+  if(isRest() && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining],0,.14,.17); }
   updateTimer(); if(timer.remaining===0) nextPhase();
 }
 function startWorkout(id) {
@@ -145,5 +139,5 @@ function exitTimer() { clearInterval(timer.interval); timer.interval=null; timer
 
 $('addWorkout').addEventListener('click',addWorkout); $('backToLibrary').addEventListener('click',()=>{renderLibrary();show('libraryView')}); $('editorForm').addEventListener('submit',submitEditor);
 $('workoutList').addEventListener('click',(event)=>{ const button=event.target.closest('button[data-action]'); if(!button) return; const {action,id}=button.dataset; if(action==='play') startWorkout(id); if(action==='edit') editWorkout(id); if(action==='delete') deleteWorkout(id); });
-$('playPersonal').addEventListener('click',startPersonal); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('plusTen').addEventListener('click',addTenSeconds); $('stop').addEventListener('click',stopWorkout); $('exitTimer').addEventListener('click',exitTimer); restore();
+$('closePain').addEventListener('click',exitTimer); $('playPersonal').addEventListener('click',startPersonal); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('plusTen').addEventListener('click',addTenSeconds); $('stop').addEventListener('click',stopWorkout); $('exitTimer').addEventListener('click',exitTimer); restore();
 
