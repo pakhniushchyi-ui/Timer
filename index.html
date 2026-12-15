@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <title>Мой таймер</title>
+</head>
+<body>
+  <main class="app">
+    <section id="libraryView" class="view">
+      <header class="top"><div><p class="eyebrow">ТРЕНИРОВКИ</p><h1>Мои упражнения</h1></div><button id="addWorkout" class="round-add" aria-label="Добавить упражнение">+</button></header>
+      <p class="intro">Выберите упражнение и нажмите ▶. Его настройки можно изменить в любой момент.</p>
+      <div id="workoutList" class="workout-list"></div>
+    </section>
+
+    <section id="editorView" class="view hidden">
+      <header class="top"><button id="backToLibrary" class="back" aria-label="Назад">‹</button><div><p class="eyebrow">НАСТРОЙКА</p><h1 id="editorTitle">Новое упражнение</h1></div></header>
+      <form id="editorForm" class="card editor">
+        <label>Название упражнения<input id="exercise" type="text" maxlength="40" required placeholder="Например, Планка"></label>
+        <div class="grid">
+          <label>Подготовка, сек.<input id="prep" type="number" min="0" max="600" inputmode="numeric" value="10"></label>
+          <label>Работа, сек.<input id="work" type="number" min="1" max="3600" inputmode="numeric" value="30"></label>
+          <label>Короткий отдых, сек.<input id="shortRest" type="number" min="0" max="3600" inputmode="numeric" value="15"></label>
+          <label>Повторов в подходе<input id="cycles" type="number" min="1" max="100" inputmode="numeric" value="4"></label>
+          <label>Большой отдых, сек.<input id="longRest" type="number" min="0" max="3600" inputmode="numeric" value="60"></label>
+          <label>Подходов<input id="sets" type="number" min="1" max="50" inputmode="numeric" value="3"></label>
+        </div>
+        <label class="switch"><input id="voice" type="checkbox" checked><span>Голосовые подсказки</span></label>
+        <p class="hint">«Половина» звучит только в рабочем интервале. Перед работой — 3, 2, 1, старт.</p>
+        <button class="primary wide" type="submit">Сохранить упражнение</button>
+      </form>
+    </section>
+
+    <section id="timerView" class="view hidden timer-view" aria-live="polite">
+      <header class="timer-header"><button id="exitTimer" class="exit" aria-label="Закончить тренировку">×</button><p id="timerName">Планка</p></header>
+      <div class="timer-main">
+        <p id="phase" class="phase">Подготовка</p>
+        <div id="time" class="time">00:10</div>
+        <p id="status" class="status">Приготовьтесь</p>
+        <p id="progress" class="progress">Подход 1 из 3 · Повтор 1 из 4</p>
+        <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      </div>
+      <div class="timer-actions"><button id="pause" class="secondary">Пауза</button><button id="stop" class="text-button">Закончить</button></div>
+      <p class="notice">На iPhone таймер и звук могут быть приостановлены, если свернуть Safari или заблокировать экран.</p>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
+
