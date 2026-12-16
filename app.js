@@ -6,16 +6,16 @@ let timer = { id:null, settings:null, phase:'ready', set:1, cycle:1, remaining:0
 let audioContext = null;
 
 const personalProgram = [
-  { exercise:'Птица-собака', note:'Встаньте на четвереньки. Противоположные рука и нога вперёд и назад, задержка 10 секунд. Всего 6 раз на каждую сторону.', restCue:'Меняем сторону', prep:30, work:10, shortRest:3, cycles:12, longRest:0, sets:1, voice:true },
-  { exercise:'Касания пяток лёжа', note:'Лягте на спину, колени согнуты. Голову, лопатки и грудь чуть приподнимите. Касайтесь пяток в ритме сигналов: лево, право, по 12 раз на сторону.', prep:30, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:2 },
-  { exercise:'Мёртвый жук с касанием пяткой', note:'Лягте на спину, ноги согнуты под прямым углом. Голову и лопатки чуть приподнимите. В ритме сигналов опускайте пятку к полу, по 15 раз на сторону. Поясница прижата к полу.', prep:30, work:60, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:2 },
-  { exercise:'Глубокие приседания с гантелью', note:'Встаньте и возьмите одну гантель 5 килограммов у груди. 10 глубоких приседаний, медленно, без отскока внизу.', prep:40, work:45, shortRest:0, cycles:1, longRest:60, sets:2, voice:true },
-  { exercise:'Румынская тяга с гантелями', note:'Возьмите две гантели по 5 килограммов. Колени чуть согнуты, таз назад, гантели вдоль ног вниз. 10 повторений.', prep:35, work:45, shortRest:0, cycles:1, longRest:60, sets:2, voice:true },
-  { exercise:'Ягодичный мост с подъёмом ноги', note:'Лягте на спину и поднимите таз. Держите таз наверху, выпрямляйте ногу вверх в ритме сигналов, по 8 раз на сторону.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:3 },
-  { exercise:'Подъём ноги лёжа на животе', note:'Лягте на живот, лоб на руках. В ритме сигналов поднимайте прямую ногу невысоко, по 12 раз на сторону. Таз прижат к полу.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:2 },
-  { exercise:'Боковая планка на локте', note:'Лягте на бок с опорой на локоть. Держите 20 секунд, затем смена стороны. Всего 5 раз на каждую сторону.', restCue:'Стоп. Меняем сторону', prep:35, work:20, shortRest:5, cycles:10, longRest:0, sets:1, voice:true },
-  { exercise:'Отжимания от пола', note:'Примите упор лёжа. 10 отжиманий, тело одной линией, поясницу не прогибать.', prep:35, work:40, shortRest:0, cycles:1, longRest:60, sets:2, voice:true },
-  { exercise:'Планка на локтях', note:'Опора на локти и носки. Держите 45 секунд, тело одной линией, таз не проваливается.', prep:35, work:45, shortRest:0, cycles:1, longRest:45, sets:3, voice:true, cue15:'Держись! Осталось пятнадцать секунд.' }
+  { exercise:'Птица-собака', note:'Встань на четвереньки. Противоположные рука и нога вперёд и назад, задержка 10 секунд. Всего 6 раз на каждую сторону.', restCue:'Меняем сторону', prep:30, work:10, shortRest:3, cycles:12, longRest:0, sets:1, voice:true },
+  { exercise:'Касания пяток лёжа', note:'Ляг на спину, колени согнуты. Голову, лопатки и грудь чуть приподними. Касайся пяток в ритме сигналов: лево, право, по 15 раз на сторону.', prep:30, work:60, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
+  { exercise:'Мёртвый жук с касанием пяткой', note:'Ляг на спину, ноги согнуты под прямым углом. Голову и лопатки чуть приподними. В ритме сигналов опускай пятку к полу, по 15 раз на сторону. Поясница прижата к полу.', prep:30, work:60, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
+  { exercise:'Глубокие приседания с гантелью', note:'Встань и возьми одну гантель 5 килограммов у груди. 10 глубоких приседаний, медленно, без отскока внизу.', prep:40, work:45, shortRest:0, cycles:1, longRest:60, sets:2, voice:true },
+  { exercise:'Румынская тяга с гантелями', note:'Возьми две гантели по 5 килограммов. Колени чуть согнуты, таз назад, гантели вдоль ног вниз. 10 повторений.', prep:35, work:45, shortRest:0, cycles:1, longRest:45, sets:2, voice:true },
+  { exercise:'Ягодичный мост с подъёмом ноги', note:'Ляг на спину и поднимите таз. Держите таз наверху, выпрямляйте ногу вверх в ритме сигналов, по 8 раз на сторону.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:3 },
+  { exercise:'Подъём ноги лёжа на животе', note:'Ляг на живот, лоб на руках. В ритме сигналов поднимай прямую ногу невысоко, по 15 раз на сторону. Таз прижат к полу.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:2 },
+  { exercise:'Боковая планка на локте', note:'Ляг на бок с опорой на локоть. Держи 20 секунд, затем смена стороны. Всего 5 раз на каждую сторону.', restCue:'Стоп. Меняем сторону', prep:35, work:20, shortRest:8, cycles:10, longRest:0, sets:1, voice:true },
+  { exercise:'Отжимания от пола', note:'Прими упор лёжа. 10 отжиманий, тело одной линией, поясницу не прогибать.', prep:35, work:35, shortRest:0, cycles:1, longRest:45, sets:2, voice:true },
+  { exercise:'Планка на локтях', note:'Опора на локти и носки. Держи 45 секунд, тело одной линией, таз не проваливается.', prep:35, work:45, shortRest:0, cycles:1, longRest:45, sets:3, voice:true, cue15:'Держись! Осталось пятнадцать секунд.' }
 ];
 let programQueue = [], programIndex = 0, wakeLock = null;
 async function requestWakeLock() { try { if('wakeLock' in navigator && timer.running) wakeLock=await navigator.wakeLock.request('screen'); } catch(e) {} }
@@ -93,13 +93,16 @@ function voice(text, sound='none') {
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
-function prepCue(prefix='Подготовка') { const s=timer.settings; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''}`; }
+const restPhrases=['Всё, присядь, отдохни','Подход готов. Дыши, Алекс','Хорош. Попей водички','Отдыхай, ты не на пожаре','Сделано. Теперь честный перекур'];
+function restCueText(set) { return `${set} подход окончен. ${restPhrases[Math.floor(Math.random()*restPhrases.length)]}`; }
+const prepPhrases=['Алекс, разомнись, попей водички.','Не торопись, прими удобную позу.','Дыши спокойно, сейчас начнём.','Проверь позу, Алекс, и погнали.'];
+function prepCue(prefix='Подготовка') { const s=timer.settings; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''} ${prepPhrases[Math.floor(Math.random()*prepPhrases.length)]}`; }
 function nextPhase() {
   const s=timer.settings;
   if(timer.phase==='prep') return enter('work',s.work,'Старт','start');
   if(timer.phase==='work') {
     if(timer.cycle<s.cycles) { if(s.shortRest>0) return enter('short',s.shortRest,s.restCue || 'Стоп. Отдых','stop'); timer.cycle++; return enter('work',s.work,'Старт','start'); }
-    if(timer.set<s.sets) { if(s.longRest>0) return enter('long',s.longRest,`${timer.set} подход окончен. Отдыхайте, вы заслужили`,'stop'); timer.set++; timer.cycle=1; return enter('work',s.work,'Старт','start'); }
+    if(timer.set<s.sets) { if(s.longRest>0) return enter('long',s.longRest,restCueText(timer.set),'stop'); timer.set++; timer.cycle=1; return enter('work',s.work,'Старт','start'); }
     return finish();
   }
   if(timer.phase==='short') { timer.cycle++; return enter('work',s.work,'Старт','start'); }
