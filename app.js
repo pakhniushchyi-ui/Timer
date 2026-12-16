@@ -93,10 +93,14 @@ function voice(text, sound='none') {
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
-const restPhrases=['Всё, присядь, отдохни','Подход готов. Дыши, Алекс','Хорош. Попей водички','Отдыхай, ты не на пожаре','Сделано. Теперь честный перекур'];
-function restCueText(set) { return `${set} подход окончен. ${restPhrases[Math.floor(Math.random()*restPhrases.length)]}`; }
-const prepPhrases=['Алекс, разомнись, попей водички.','Не торопись, прими удобную позу.','Дыши спокойно, сейчас начнём.','Проверь позу, Алекс, и погнали.'];
-function prepCue(prefix='Подготовка') { const s=timer.settings; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''} ${prepPhrases[Math.floor(Math.random()*prepPhrases.length)]}`; }
+const restPhrases=['Всё, присядь, отдохни','Дыши, Алекс, дыши','Хорош. Попей водички','Отдыхай, ты не на пожаре','Честный перекур, заслужил','Руки встряхни, плечи опусти','Минутка славы и отдыха','Не геройствуй, просто отдыхай','Всё идёт по плану, Алекс','Отдохни, дальше будет весело'];
+let restPhraseQueue=[];
+function nextRestPhrase() { if(!restPhraseQueue.length) restPhraseQueue=[...restPhrases].sort(()=>Math.random()-.5); return restPhraseQueue.pop(); }
+function restCueText(set) { return Math.random()<.25 ? 'Отдых' : `${set} подход окончен. ${nextRestPhrase()}`; }
+const prepPhrases=['Алекс, разомнись, попей водички.','Не торопись, прими удобную позу.','Дыши спокойно, сейчас начнём.','Проверь позу, Алекс, и погнали.','Встряхни руки, выдохни.','Соберись, следующее упражнение уже близко.','Никуда не спешим, всё под контролем.','Удобно устроился? Тогда вперёд.','Пара секунд тишины перед работой.','Алекс, ты готов? Я тоже.'];
+let prepPhraseQueue=[];
+function nextPrepPhrase() { if(!prepPhraseQueue.length) prepPhraseQueue=[...prepPhrases].sort(()=>Math.random()-.5); return prepPhraseQueue.pop(); }
+function prepCue(prefix='Подготовка') { const s=timer.settings; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''} ${Math.random()<.2 ? '' : nextPrepPhrase()}`; }
 function nextPhase() {
   const s=timer.settings;
   if(timer.phase==='prep') return enter('work',s.work,'Старт','start');
