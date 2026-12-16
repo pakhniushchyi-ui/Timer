@@ -89,15 +89,16 @@ function soundCue(kind) {
 function voice(text, sound='none') {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
   soundCue(sound);
-  if(timer.settings?.voice && 'speechSynthesis' in window) { speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ru-RU'; utterance.rate=.95; const russian=speechSynthesis.getVoices().find((v)=>v.lang && v.lang.toLowerCase().startsWith('ru')); if(russian) utterance.voice=russian; speechSynthesis.speak(utterance); }
+  if(timer.settings?.voice && 'speechSynthesis' in window) { speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ru-RU'; utterance.rate=.92; const voices=speechSynthesis.getVoices().filter((v)=>v.lang && v.lang.toLowerCase().startsWith('ru')); const preferred=['Milena','Katya','Elena','Irina','Google русский','Yuri']; const russian=preferred.map((name)=>voices.find((v)=>v.name.includes(name))).find(Boolean) || voices.find((v)=>/enhanced|premium|natural/i.test(v.name)) || voices[0]; if(russian) utterance.voice=russian; utterance.pitch=1.05; speechSynthesis.speak(utterance); }
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
-const restPhrases=['Всё, присядь, отдохни','Дыши, Алекс, дыши','Хорош. Попей водички','Отдыхай, ты не на пожаре','Честный перекур, заслужил','Руки встряхни, плечи опусти','Минутка славы и отдыха','Не геройствуй, просто отдыхай','Всё идёт по плану, Алекс','Отдохни, дальше будет весело'];
+const restPhrases=['Отдохни','Перекур','Попей воды','Расслабься','Дыши спокойно','Встряхни руки','Выдохни','Пауза','Отдохни немного','Восстанови дыхание'];
 let restPhraseQueue=[];
 function nextRestPhrase() { if(!restPhraseQueue.length) restPhraseQueue=[...restPhrases].sort(()=>Math.random()-.5); return restPhraseQueue.pop(); }
-function restCueText(set) { return Math.random()<.25 ? 'Отдых' : `${set} подход окончен. ${nextRestPhrase()}`; }
-const prepPhrases=['Алекс, разомнись, попей водички.','Не торопись, прими удобную позу.','Дыши спокойно, сейчас начнём.','Проверь позу, Алекс, и погнали.','Встряхни руки, выдохни.','Соберись, следующее упражнение уже близко.','Никуда не спешим, всё под контролем.','Удобно устроился? Тогда вперёд.','Пара секунд тишины перед работой.','Алекс, ты готов? Я тоже.'];
+const setNames=['Первый','Второй','Третий','Четвёртый','Пятый'];
+function restCueText(set) { return Math.random()<.25 ? 'Отдых' : `${setNames[set-1] || set} подход окончен. ${nextRestPhrase()}`; }
+const prepPhrases=['Разомнись, попей воды.','Не торопись, прими удобную позу.','Дыши спокойно, сейчас начнём.','Проверь позу и погнали.','Встряхни руки, выдохни.','Соберись, следующее упражнение близко.','Никуда не спешим, всё под контролем.','Удобно устроился? Тогда вперёд.','Пара секунд тишины перед работой.','Готов? Тогда начинаем.'];
 let prepPhraseQueue=[];
 function nextPrepPhrase() { if(!prepPhraseQueue.length) prepPhraseQueue=[...prepPhrases].sort(()=>Math.random()-.5); return prepPhraseQueue.pop(); }
 function prepCue(prefix='Подготовка') { const s=timer.settings; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''} ${Math.random()<.2 ? '' : nextPrepPhrase()}`; }
