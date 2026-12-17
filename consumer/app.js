@@ -50,7 +50,7 @@ const templates=[
 ];
 function renderTemplates(){ $('templateList').innerHTML=templates.map((t,i)=>`<article class="workout-card"><h2 class="card-title">${t.name}</h2><p class="card-info">${t.info}</p><div class="card-actions"><button class="play" data-template="${i}">▶ Начать</button></div></article>`).join(''); }
 function historyDates(){ return JSON.parse(localStorage.getItem('workoutHistory')||'[]'); }
-function renderHistory(){ const dates=new Set(historyDates()); const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']; const now=new Date(); const monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7)); let done=0; $('weekDots').innerHTML=days.map((d,i)=>{ const date=new Date(monday); date.setDate(monday.getDate()+i); const key=date.toISOString().slice(0,10); const hit=dates.has(key); if(hit)done++; return `<button type="button" class="week-day${hit?' done':''}" data-day="${key}"><span>${d}</span><i>${hit?'✓':'·'}</i></button>`; }).join(''); $('historyText').textContent=done?`На этой неделе тренировок: ${done}. Так держать!`:'Пока пусто. Первая тренировка — сегодня?'; }
+function renderHistory(){ const dates=new Set(historyDates()); const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']; const now=new Date(); const monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7)); let done=0; $('weekDots').innerHTML=days.map((d,i)=>{ const date=new Date(monday); date.setDate(monday.getDate()+i); const key=date.toISOString().slice(0,10); const hit=dates.has(key); if(hit)done++; return `<button type="button" class="week-day${hit?' done':''}${key===now.toISOString().slice(0,10)?' today':''}" data-day="${key}"><span>${d}</span><small>${date.getDate()}</small><i>${hit?'✓':'·'}</i></button>`; }).join(''); let streak=0; const cursor=new Date(); while(dates.has(cursor.toISOString().slice(0,10))){streak++;cursor.setDate(cursor.getDate()-1);} $('historyText').textContent=done?`На этой неделе тренировок: ${done}${streak>1?` · серия ${streak} дн.`:''}. Так держать!`:'Пока пусто. Первая тренировка — сегодня?'; }
 function historyEntries(){ return JSON.parse(localStorage.getItem('workoutEntries')||'[]'); }
 function recordHistory(){ const dates=historyDates(); const key=new Date().toISOString().slice(0,10); if(!dates.includes(key)){dates.push(key);localStorage.setItem('workoutHistory',JSON.stringify(dates));} const entries=historyEntries(); entries.unshift({date:key,name:currentProgramName,exercises:programQueue.map((e)=>e.exercise)}); localStorage.setItem('workoutEntries',JSON.stringify(entries.slice(0,100))); renderHistory(); }
 function showHistoryDay(key){ const entries=historyEntries().filter((e)=>e.date===key); $('historyDetail').innerHTML=entries.length?entries.map((e)=>`<p><strong>${escapeHtml(e.name)}</strong><br>${e.exercises.map(escapeHtml).join(' · ')}</p>`).join(''):'<p>В этот день тренировок не было.</p>'; }
@@ -122,6 +122,7 @@ function updateTimer() {
   $('progress').textContent=(timer.phase==='done'||timer.phase==='stopped') ? (programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length}` : `Подходов: ${s.sets}`) : `${programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length} · ` : ''}Подход ${timer.set} из ${s.sets} · Повтор ${timer.cycle} из ${s.cycles}`;
   $('barFill').style.width=`${timer.duration ? Math.max(0,Math.min(100,100*(timer.duration-timer.remaining)/timer.duration)) : 100}%`;
   $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; document.body.dataset.phase=timer.phase; $('nextUp').textContent=programQueue.length && programIndex<programQueue.length-1 ? `Далее: ${programQueue[programIndex+1].exercise}` : (programQueue.length ? 'Это последнее упражнение' : ''); $('pause').textContent=timer.running?'Пауза':'Продолжить';
+  const ring=$('ringFill'); if(ring){ const c=2*Math.PI*88; const frac=timer.duration?timer.remaining/timer.duration:0; ring.style.strokeDasharray=c; ring.style.strokeDashoffset=c*(1-frac); ring.style.stroke=(timer.phase==='short'||timer.phase==='long')?'#ffb066':'url(#ringGrad)'; }
 }
 function ensureAudio() {
   const Audio=window.AudioContext || window.webkitAudioContext;
@@ -130,7 +131,7 @@ function ensureAudio() {
   if(audioContext.state==='suspended') audioContext.resume();
   return audioContext;
 }
-function tone(frequency, delay=0, duration=.12, volume=.07) {
+function tone(frequency, delay=0, duration=.12, volume=.07) { volume*=coachSettings().volume; if(volume<=0) return;
   const context=ensureAudio(); if(!context) return;
   const start=context.currentTime+delay;
   const oscillator=context.createOscillator(), gain=context.createGain();
@@ -151,13 +152,17 @@ function soundCue(kind) {
 function voice(text, sound='none') {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
   soundCue(sound);
-  if(timer.settings?.voice && 'speechSynthesis' in window) { speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ru-RU'; utterance.rate=.92; const voices=speechSynthesis.getVoices().filter((v)=>v.lang && v.lang.toLowerCase().startsWith('ru')); const preferred=['Milena','Katya','Elena','Irina','Google русский','Yuri']; const russian=preferred.map((name)=>voices.find((v)=>v.name.includes(name))).find(Boolean) || voices.find((v)=>/enhanced|premium|natural/i.test(v.name)) || voices[0]; if(russian) utterance.voice=russian; utterance.pitch=1.05; speechSynthesis.speak(utterance); }
+  if(timer.settings?.voice && coachSettings().mode!=='off' && 'speechSynthesis' in window) { speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ru-RU'; utterance.rate=.92; const voices=speechSynthesis.getVoices().filter((v)=>v.lang && v.lang.toLowerCase().startsWith('ru')); const preferred=['Milena','Katya','Elena','Irina','Google русский','Yuri']; const russian=preferred.map((name)=>voices.find((v)=>v.name.includes(name))).find(Boolean) || voices.find((v)=>/enhanced|premium|natural/i.test(v.name)) || voices[0]; if(russian) utterance.voice=russian; utterance.pitch=1.05; speechSynthesis.speak(utterance); }
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
 const restPhrases=['Отдохни','Перекур','Попей воды','Расслабься','Дыши спокойно','Встряхни руки','Выдохни','Пауза','Отдохни немного','Восстанови дыхание'];
 let restPhraseQueue=[];
 function nextRestPhrase() { if(!restPhraseQueue.length) restPhraseQueue=[...restPhrases].sort(()=>Math.random()-.5); return restPhraseQueue.pop(); }
+const jokes=['Ещё немного. Не договаривайся с гравитацией.','Держимся. Пол уже достаточно близко.','Техника важнее героизма.','Ты сам это упражнение выбрал.','Отдыхай. Это тоже часть тренировки.','Восстанавливаемся. Следующий раунд не убежит.'];
+let lastJokeAt=0;
+function coachSettings(){ return {mode:localStorage.getItem('voiceMode')||'friendly',freq:localStorage.getItem('jokeFreq')||'rare',volume:Number(localStorage.getItem('soundVolume')??80)/100}; }
+function maybeJoke(){ const c=coachSettings(); if(c.mode==='off'||c.mode==='standard') return; const chance=c.freq==='often'?.6:c.freq==='normal'?.35:.15; if(Math.random()>chance||Date.now()-lastJokeAt<90000) return; lastJokeAt=Date.now(); setTimeout(()=>voice(jokes[Math.floor(Math.random()*jokes.length)]),2500); }
 const setNames=['Первый','Второй','Третий','Четвёртый','Пятый'];
 function restCueText(set) { return Math.random()<.25 ? 'Отдых' : `${setNames[set-1] || set} подход окончен. ${nextRestPhrase()}`; }
 const prepPhrases=['Разомнись, попей воды.','Не торопись, прими удобную позу.','Дыши спокойно, сейчас начнём.','Проверь позу и погнали.','Встряхни руки, выдохни.','Соберись, следующее упражнение близко.','Никуда не спешим, всё под контролем.','Удобно устроился? Тогда вперёд.','Пара секунд тишины перед работой.','Готов? Тогда начинаем.'];
@@ -169,7 +174,7 @@ function nextPhase() {
   if(timer.phase==='prep') return enter('work',s.work,'Старт','start');
   if(timer.phase==='work') {
     if(timer.cycle<s.cycles) { if(s.shortRest>0) return enter('short',s.shortRest,s.restCue || 'Стоп. Отдых','stop'); timer.cycle++; return enter('work',s.work,'Старт','start'); }
-    if(timer.set<s.sets) { if(s.longRest>0) return enter('long',s.longRest,restCueText(timer.set),'stop'); timer.set++; timer.cycle=1; return enter('work',s.work,'Старт','start'); }
+    if(timer.set<s.sets) { if(s.longRest>0) maybeJoke(); return enter('long',s.longRest,restCueText(timer.set),'stop'); timer.set++; timer.cycle=1; return enter('work',s.work,'Старт','start'); }
     return finish();
   }
   if(timer.phase==='short') { timer.cycle++; return enter('work',s.work,'Старт','start'); }
@@ -219,3 +224,6 @@ $('closeFinish').addEventListener('click',exitTimer); $('hideHow').addEventListe
 
 
 document.querySelectorAll('.bottom-nav button').forEach((b)=>b.addEventListener('click',()=>{document.querySelectorAll('.bottom-nav button').forEach((x)=>x.classList.toggle('active',x===b)); const target=b.dataset.nav==='top'?document.body:document.getElementById(b.dataset.nav); target?.scrollIntoView({behavior:'smooth',block:'start'});}));
+
+['voiceMode','jokeFreq','soundVolume'].forEach((id)=>{ const el=$(id); if(!el) return; el.value=localStorage.getItem(id) ?? el.value; el.addEventListener('change',()=>localStorage.setItem(id,el.value)); });
+$('previewVoice')?.addEventListener('click',()=>{ ensureAudio(); const keep=timer.settings; timer.settings={voice:true}; voice(`Подготовка. ${$('exercise').value||'Упражнение'}. Работа ${$('work').value} секунд, подходов ${$('sets').value}.`,'ready'); timer.settings=keep; });
