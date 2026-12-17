@@ -267,3 +267,14 @@ input:-webkit-autofill{-webkit-text-fill-color:#f7f2e2;box-shadow:0 0 0 1000px r
 #stop{grid-column:1/-1;width:auto;height:auto;border-radius:99px;padding:8px 18px;background:transparent;box-shadow:none;color:#ffb3a7;font-size:.85rem;order:4}
 .exit{width:44px;height:44px;border-radius:50%}
 @media(max-height:700px){.ring-wrap{width:min(58vw,250px)}.instruction{font-size:.88rem}}
+
+/* Consumer v13 ergonomics like reference */
+.timer-header p{background:linear-gradient(135deg,rgba(120,160,230,.28),rgba(52,64,48,.5),rgba(212,150,92,.28));border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:14px 18px;font-size:1.35rem;backdrop-filter:blur(20px)}
+.ring-wrap{width:min(78vw,340px)}
+.phase{margin-top:-54px;z-index:2;position:relative}
+.progress,.next-up{background:rgba(20,30,44,.55);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:9px 16px;backdrop-filter:blur(16px)}
+.timer-actions{grid-template-columns:1fr auto 1fr}
+#skip,#plusTen{width:104px;height:84px;border-radius:26px;font-size:.9rem}
+#pause{width:96px;height:96px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd9a0,#f0a04b 55%,#d97c2e);color:#fff;box-shadow:0 18px 38px rgba(217,124,46,.5),inset 0 2px 0 rgba(255,255,255,.65);font-size:1rem}
+#stop{border-radius:99px;padding:10px 26px;background:rgba(20,30,44,.5);border:1px solid rgba(255,255,255,.28);color:#f3e9d8}
+@media(max-width:380px){#skip,#plusTen{width:88px;height:76px}#pause{width:84px;height:84px}}
