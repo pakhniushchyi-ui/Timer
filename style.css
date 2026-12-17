@@ -31,3 +31,26 @@ button:active{transform:scale(.98)}button{transition:transform .08s ease}
 
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px}.section-head h2{margin:0;font-size:1.25rem}.small-add{width:40px;height:40px;font-size:1.6rem}
 .program-exercise{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin:0 0 14px}.program-exercise legend{font-weight:800;padding:0 6px}
+
+/* Apple-style redesign v14 */
+:root{--bg:#000;--card:#1c1c1e;--line:#38383a;--muted:#98989f;--text:#fff;--accent:#0a84ff;--rest:#64d2ff;--danger:#ff453a}
+body{background:#000;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:560px}
+h1{font-size:2.1rem;font-weight:700;letter-spacing:-.02em}
+.eyebrow{color:var(--muted);letter-spacing:.08em;font-size:.72rem}
+.personal,.workout-card,.card,.editor,.finish-panel{background:#1c1c1e;border:0;border-radius:22px;box-shadow:none}
+.personal h2{font-weight:700;letter-spacing:-.01em}
+.program-list span{background:#2c2c2e;border:0;color:#d1d1d6}
+.play,.primary,.round-add{background:#0a84ff;color:#fff;border-radius:14px}
+.edit,.secondary,.back,.exit{background:#2c2c2e;color:#fff;border-radius:14px}
+.delete{color:#ff453a}
+input[type=text],input[type=number]{background:#2c2c2e;border:0;border-radius:12px;color:#fff}
+.phase{border:0;background:#2c2c2e;color:#fff}
+body[data-phase="work"] .phase{background:#30d158;color:#fff}
+body[data-phase="short"] .phase,body[data-phase="long"] .phase{background:#0a84ff;color:#fff;border:0}
+body[data-phase="prep"] .phase{background:#ff9f0a;color:#fff;border:0}
+.bar{background:#2c2c2e}
+.timer-actions .text-button{background:rgba(255,69,58,.15);color:#ff453a}
+.program-exercise{border:0;background:#2c2c2e;border-radius:18px}
+.program-exercise input[type=text],.program-exercise input[type=number]{background:#3a3a3c}
+.switch input{accent-color:#30d158}
