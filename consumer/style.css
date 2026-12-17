@@ -217,3 +217,23 @@ input[type=range]{width:100%;accent-color:#ffb066;margin-top:8px}
 .weight-box button{padding:8px 12px}
 #settingsSection summary{cursor:pointer;font-weight:700;color:#fff;list-style:none}
 #settingsSection summary::-webkit-details-marker{display:none}
+
+/* Consumer v9 TVA muted palette + screens */
+body::before{background:rgba(24,30,24,.52);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.personal,.workout-card,.card,.editor,.finish-panel,.glass-head,.timer-main{
+ background:linear-gradient(135deg,rgba(214,224,196,.20),rgba(52,64,48,.48) 55%,rgba(196,154,92,.20));
+ border:1px solid rgba(240,234,214,.38);
+ box-shadow:0 24px 48px rgba(12,16,10,.5),inset 0 1px 0 rgba(250,244,226,.4)}
+.eyebrow{color:#cfe3c2}
+.play,.primary{background:linear-gradient(145deg,rgba(212,178,106,.55),rgba(166,124,70,.5));color:#fff8ea;border-radius:99px}
+.round-add{border-radius:50%;width:46px;height:46px;background:linear-gradient(145deg,rgba(212,178,106,.6),rgba(150,112,64,.55));color:#fff8ea}
+.edit,.secondary,.back,.exit{border-radius:99px;background:rgba(240,234,214,.16)}
+input[type=text],input[type=number],select{background:rgba(28,36,28,.62);color:#f7f2e2;border:1px solid rgba(240,234,214,.3);border-radius:16px}
+input::placeholder{color:rgba(240,234,214,.55)}
+.timer-actions button{border-radius:99px}
+#pause{border-radius:50%;aspect-ratio:1;font-size:1.05rem;background:linear-gradient(145deg,rgba(212,178,106,.65),rgba(166,124,70,.55));color:#fff8ea}
+body.timer-open .bottom-nav,body:has(#editorView:not(.hidden)) .bottom-nav,body:has(#programEditorView:not(.hidden)) .bottom-nav{display:none}
+.bottom-nav button.active{background:linear-gradient(145deg,rgba(212,178,106,.5),rgba(166,124,70,.38))}
+.week-day.done{background:linear-gradient(145deg,rgba(168,190,140,.6),rgba(120,140,96,.5))}
+.icon-violet{background:linear-gradient(145deg,rgba(168,190,140,.6),rgba(110,140,110,.45))}
+.icon-orange{background:linear-gradient(145deg,rgba(212,178,106,.65),rgba(166,124,70,.5))}
