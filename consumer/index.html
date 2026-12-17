@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#eef3f0">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css?v=1">
+  <title>Мой таймер</title>
+</head>
+<body>
+  <main class="app">
+    <section id="libraryView" class="view">
+      <header class="top"><div><p class="eyebrow">ТРЕНИРОВКИ</p><h1>Мои упражнения</h1></div><button id="addWorkout" class="round-add" aria-label="Добавить упражнение">+</button></header>
+      <section class="personal">
+        <p class="eyebrow">КАК ЭТО РАБОТАЕТ</p>
+        <h2>Таймер, который ведёт тренировку голосом</h2>
+        <p class="card-info">Выбери готовую тренировку или собери свою. Приложение само называет упражнения, считает подходы, даёт сигналы темпа и говорит, когда отдыхать. Телефон можно положить на пол и не смотреть в экран.</p>
+        <button id="playDemo" class="play wide-play">▶ Попробовать демо · 2 минуты</button>
+        <p class="hint">Демо: приседания, планка и касания пяток — просто чтобы увидеть, как всё работает.</p>
+      </section>
+      <section class="personal">
+        <p class="eyebrow">ГОТОВЫЕ ТРЕНИРОВКИ</p>
+        <h2>Шаблоны</h2>
+        <div id="templateList" class="workout-list"></div>
+      </section>
+      <section class="personal">
+        <p class="eyebrow">ИСТОРИЯ</p>
+        <h2>Твоя неделя</h2>
+        <div id="weekDots" class="week-dots"></div>
+        <p id="historyText" class="hint"></p>
+      </section>
+      <p class="intro">Или выбери своё упражнение. Настройки можно изменить в любой момент.</p>
+      <div class="section-head"><h2>Мои тренировки</h2><button id="addProgram" class="round-add small-add" aria-label="Создать тренировку">+</button></div>
+      <p class="intro">Собери несколько упражнений в одну тренировку: день ног, день рук, разминка — и запускай одним нажатием.</p>
+      <div id="programList" class="workout-list"></div>
+      <div class="section-head"><h2>Отдельные упражнения</h2></div>
+      <div id="workoutList" class="workout-list"></div>
+    </section>
+
+    <section id="editorView" class="view hidden">
+      <header class="top"><button id="backToLibrary" class="back" aria-label="Назад">‹</button><div><p class="eyebrow">НАСТРОЙКА</p><h1 id="editorTitle">Новое упражнение</h1></div></header>
+      <form id="editorForm" class="card editor">
+        <label>Название упражнения<input id="exercise" type="text" maxlength="40" required placeholder="Например, Планка"></label>
+        <div class="grid">
+          <label>Подготовка, сек.<input id="prep" type="number" min="0" max="600" inputmode="numeric" value="10"></label>
+          <label>Работа, сек.<input id="work" type="number" min="1" max="3600" inputmode="numeric" value="30"></label>
+          <label>Отдых между повторами, сек.<input id="shortRest" type="number" min="0" max="3600" inputmode="numeric" value="15"></label>
+          <label>Повторов в подходе<input id="cycles" type="number" min="1" max="100" inputmode="numeric" value="4"></label>
+          <label>Подходов<input id="sets" type="number" min="1" max="50" inputmode="numeric" value="3"></label>
+          <label>Перерыв до следующего упражнения, сек.<input id="longRest" type="number" min="0" max="3600" inputmode="numeric" value="60"></label>
+        </div>
+        <label class="switch"><input id="voice" type="checkbox" checked><span>Голосовые подсказки</span></label>
+        <p class="hint">Перед работой — три нарастающих сигнала и «Старт». За 3 секунды до конца работы — три понижающихся сигнала, затем «Стоп. Отдых».</p>
+        <button class="primary wide" type="submit">Сохранить упражнение</button>
+      </form>
+    </section>
+
+    <section id="programEditorView" class="view hidden">
+      <header class="top"><button id="backFromProgram" class="back" aria-label="Назад">‹</button><div><p class="eyebrow">КОНСТРУКТОР</p><h1 id="programEditorTitle">Новая тренировка</h1></div></header>
+      <form id="programForm" class="card editor">
+        <label>Название тренировки<input id="programName" type="text" maxlength="50" required placeholder="Например, День ног"></label>
+        <div id="programExercises"></div>
+        <button id="addProgramExercise" class="secondary wide" type="button">+ Добавить упражнение</button>
+        <button class="primary wide" type="submit">Сохранить тренировку</button>
+      </form>
+    </section>
+
+    <section id="timerView" class="view hidden timer-view" aria-live="polite">
+      <header class="timer-header"><button id="exitTimer" class="exit" aria-label="Закончить тренировку">×</button><p id="timerName">Планка</p></header>
+      <div class="timer-main">
+        <p id="phase" class="phase">Подготовка</p>
+        <div id="time" class="time">00:10</div>
+        <p id="status" class="status">Приготовься</p>
+        <p id="instruction" class="instruction"></p>
+        <p id="progress" class="progress">Подход 1 из 3 · Повтор 1 из 4</p><p id="nextUp" class="next-up"></p>
+        <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+      </div>
+      <div class="timer-actions"><button id="pause" class="secondary">Пауза</button><button id="skip" class="secondary">Пропустить</button><button id="plusTen" class="secondary">+10 сек</button><button id="stop" class="text-button">Стоп</button></div>
+      <section id="finishPanel" class="finish-panel hidden"><p class="finish-title">Готово 💪</p><p class="finish-text">Тренировка завершена. Отдохни и попей воды.</p>
+        <button id="shareResult" class="secondary wide" type="button">Поделиться результатом</button><button id="closeFinish" class="primary wide" type="button">Готово</button>
+      </section>
+    </section>
+    </section>
+  </main>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
+
