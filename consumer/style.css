@@ -208,3 +208,12 @@ input[type=range]{width:100%;accent-color:#ffb066;margin-top:8px}
 .week-day small{display:block;font-size:.78rem;opacity:.85}
 .week-day.today{outline:2px solid rgba(255,190,110,.8)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Consumer v8 compact progress */
+.progress-widget{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px 18px}
+.progress-widget h2{margin:.15rem 0;font-size:1.5rem}
+.weight-box{display:grid;gap:7px;justify-items:end}
+.weight-box input{width:104px;padding:9px 10px}
+.weight-box button{padding:8px 12px}
+#settingsSection summary{cursor:pointer;font-weight:700;color:#fff;list-style:none}
+#settingsSection summary::-webkit-details-marker{display:none}
