@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#eef3f0">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=11">
+  <link rel="stylesheet" href="style.css?v=12">
   <title>Мой таймер</title>
 </head>
 <body>
@@ -34,7 +34,7 @@
       <div class="section-head glass-head" id="workoutsSection"><span class="section-icon icon-orange">▤</span><div class="section-text"><h2>Мои тренировки</h2><p>Собери полную тренировку с таймерами и отдыхом</p></div><button id="addProgram" class="round-add small-add" aria-label="Создать тренировку">+</button></div>
       
       <div id="programList" class="workout-list"></div>
-      <section class="personal" id="ideasSection"><p class="eyebrow">ГОТОВЫЕ ИДЕИ</p><h2>Попробуй готовую тренировку</h2><div id="ideaCarousel" class="idea-carousel"></div><div id="ideaPreview" class="idea-preview hidden"></div></section>
+      <section class="personal" id="ideasSection"><p class="eyebrow">ГОТОВЫЕ ИДЕИ</p><h2>Попробуй готовую тренировку</h2><div id="ideaCarousel" class="idea-carousel"></div></section>
       <div class="section-head glass-head" id="exercisesSection"><span class="section-icon icon-violet">🏋</span><div class="section-text"><h2>Отдельные упражнения</h2><p>Создавай и настраивай свои упражнения</p></div><button id="addWorkout" class="round-add small-add" aria-label="Добавить упражнение">+</button></div>
       <div id="workoutList" class="workout-list"></div>
     </section>
@@ -67,6 +67,10 @@
       </form>
     </section>
 
+    <section id="ideaView" class="view hidden">
+      <header class="top"><button id="backFromIdea" class="back" aria-label="Назад">‹</button><div><p class="eyebrow">ГОТОВАЯ ИДЕЯ</p><h1 id="ideaTitle">Тренировка</h1></div></header>
+      <div id="ideaPreview" class="card editor"></div>
+    </section>
     <section id="timerView" class="view hidden timer-view" aria-live="polite">
       <header class="timer-header"><button id="exitTimer" class="exit" aria-label="Закончить тренировку">×</button><p id="timerName">Планка</p></header>
       <div class="timer-main">
@@ -95,7 +99,7 @@
       <button data-nav="historySection"><span>▦</span>Календарь</button>
     </nav>
   </main>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
 
