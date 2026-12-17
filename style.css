@@ -16,3 +16,15 @@ body.timer-open{overflow:hidden;position:fixed;inset:0;width:100%;height:100dvh}
 body.timer-open .app{height:100dvh;min-height:0;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 body.timer-open .timer-view{height:100%;max-height:none;min-height:0}
 .finish-panel{margin-top:14px;padding-bottom:env(safe-area-inset-bottom)}
+
+.program-list{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}.program-list span{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:99px;padding:6px 10px;font-size:.78rem;color:var(--muted)}
+.personal{padding:22px}.personal h2{font-size:1.7rem}.wide-play{padding:17px;font-size:1.12rem;border-radius:16px}
+.phase{display:inline-block;margin:0 auto;padding:7px 14px;border:1px solid rgba(88,224,162,.4);border-radius:99px;background:rgba(88,224,162,.1)}
+body[data-phase="short"] .phase,body[data-phase="long"] .phase{color:var(--rest);border-color:rgba(119,168,255,.45);background:rgba(119,168,255,.1)}
+body[data-phase="prep"] .phase{color:#ffd479;border-color:rgba(255,212,121,.45);background:rgba(255,212,121,.1)}
+.next-up{color:var(--muted);font-size:.92rem;margin:0 0 14px;min-height:1.2em}
+.timer-actions button{font-size:1.02rem;border-radius:16px;padding:16px 8px}
+.finish-panel{text-align:center;background:rgba(29,40,59,.96);border:1px solid rgba(88,224,162,.35);border-radius:20px;padding:20px}
+.finish-title{font-size:1.6rem;font-weight:900;margin:0 0 6px}.finish-text{color:var(--muted);margin:0 0 14px}
+.workout-card{border-radius:20px;padding:18px}.card-actions button{border-radius:14px;padding:13px}
+button:active{transform:scale(.98)}button{transition:transform .08s ease}

@@ -11,7 +11,7 @@ const personalProgram = [
   { exercise:'Мёртвый жук с касанием пяткой', note:'Ляг на спину, ноги согнуты под прямым углом. Голову и лопатки чуть приподними. В ритме сигналов опускай пятку к полу, по 15 раз на сторону. Поясница прижата к полу.', prep:30, work:60, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
   { exercise:'Глубокие приседания с гантелью', note:'Встань и возьми одну гантель 5 килограммов у груди. 10 глубоких приседаний, медленно, без отскока внизу.', prep:40, work:45, shortRest:0, cycles:1, longRest:60, sets:2, voice:true },
   { exercise:'Румынская тяга с гантелями', note:'Возьми две гантели по 5 килограммов. Колени чуть согнуты, таз назад, гантели вдоль ног вниз. 10 повторений.', prep:35, work:45, shortRest:0, cycles:1, longRest:45, sets:2, voice:true },
-  { exercise:'Ягодичный мост с подъёмом ноги', note:'Ляг на спину и поднимите таз. Держите таз наверху, выпрямляйте ногу вверх в ритме сигналов, по 8 раз на сторону.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:3 },
+  { exercise:'Ягодичный мост с подъёмом ноги', note:'Ляг на спину и подними таз. Держи таз наверху, выпрямляй ногу вверх в ритме сигналов, по 8 раз на сторону.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:3 },
   { exercise:'Подъём ноги лёжа на животе', note:'Ляг на живот, лоб на руках. В ритме сигналов поднимай прямую ногу невысоко, по 15 раз на сторону. Таз прижат к полу.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:2 },
   { exercise:'Боковая планка на локте', note:'Ляг на бок с опорой на локоть. Держи 20 секунд, затем смена стороны. Всего 5 раз на каждую сторону.', restCue:'Стоп. Меняем сторону', prep:35, work:20, shortRest:8, cycles:10, longRest:0, sets:1, voice:true },
   { exercise:'Отжимания от пола', note:'Прими упор лёжа. 10 отжиманий, тело одной линией, поясницу не прогибать.', prep:35, work:35, shortRest:0, cycles:1, longRest:45, sets:2, voice:true },
@@ -53,13 +53,13 @@ function submitEditor(event) { event.preventDefault(); const settings=readForm()
 function deleteWorkout(id) { const item=workouts.find((workout)=>workout.id===id); if(!item || !confirm(`Удалить «${item.settings.exercise}»?`)) return; workouts=workouts.filter((workout)=>workout.id!==id); save(); renderLibrary(); }
 function format(seconds) { return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`; }
 function phaseText() { return ({ prep:'Подготовка', work:'Работа', short:'Отдых', long:'Большой отдых', done:'Упражнение закончено', stopped:'Тренировка остановлена' })[timer.phase] || ''; }
-function statusText() { return ({ prep:'Приготовьтесь', work:'Работаем', short:'Отдыхаем', long:'Отдыхаем между подходами', done:'Отличная работа!', stopped:'Без фанфар. Отдохните.' })[timer.phase] || ''; }
+function statusText() { return ({ prep:'Приготовься', work:'Работаем', short:'Отдыхаем', long:'Отдыхаем между подходами', done:'Отличная работа!', stopped:'Без фанфар. Отдохни.' })[timer.phase] || ''; }
 function updateTimer() {
   const s=timer.settings; if(!s) return;
   $('timerName').textContent=s.exercise; $('phase').textContent=phaseText(); $('time').textContent=format(timer.remaining); $('status').textContent=statusText(); $('instruction').textContent=timer.settings.note || '';
   $('progress').textContent=(timer.phase==='done'||timer.phase==='stopped') ? (programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length}` : `Подходов: ${s.sets}`) : `${programQueue.length ? `Упражнение ${programIndex+1} из ${programQueue.length} · ` : ''}Подход ${timer.set} из ${s.sets} · Повтор ${timer.cycle} из ${s.cycles}`;
   $('barFill').style.width=`${timer.duration ? Math.max(0,Math.min(100,100*(timer.duration-timer.remaining)/timer.duration)) : 100}%`;
-  $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; $('pause').textContent=timer.running?'Пауза':'Продолжить';
+  $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; document.body.dataset.phase=timer.phase; $('nextUp').textContent=programQueue.length && programIndex<programQueue.length-1 ? `Далее: ${programQueue[programIndex+1].exercise}` : (programQueue.length ? 'Это последнее упражнение' : ''); $('pause').textContent=timer.running?'Пауза':'Продолжить';
 }
 function ensureAudio() {
   const Audio=window.AudioContext || window.webkitAudioContext;
