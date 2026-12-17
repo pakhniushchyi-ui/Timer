@@ -28,3 +28,6 @@ body[data-phase="prep"] .phase{color:#ffd479;border-color:rgba(255,212,121,.45);
 .finish-title{font-size:1.6rem;font-weight:900;margin:0 0 6px}.finish-text{color:var(--muted);margin:0 0 14px}
 .workout-card{border-radius:20px;padding:18px}.card-actions button{border-radius:14px;padding:13px}
 button:active{transform:scale(.98)}button{transition:transform .08s ease}
+
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 0 8px}.section-head h2{margin:0;font-size:1.25rem}.small-add{width:40px;height:40px;font-size:1.6rem}
+.program-exercise{border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px;margin:0 0 14px}.program-exercise legend{font-weight:800;padding:0 6px}

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#101827">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=13">
   <title>Мой таймер</title>
 </head>
 <body>
@@ -21,6 +21,10 @@
         <p class="hint">Правило: боль во время упражнения не выше 3 из 10. Если боль растёт или отдаёт в ногу — пропусти упражнение или останови тренировку.</p>
       </section>
       <p class="intro">Или выбери своё упражнение. Настройки можно изменить в любой момент.</p>
+      <div class="section-head"><h2>Мои тренировки</h2><button id="addProgram" class="round-add small-add" aria-label="Создать тренировку">+</button></div>
+      <p class="intro">Собери несколько упражнений в одну тренировку: день ног, день рук, разминка — и запускай одним нажатием.</p>
+      <div id="programList" class="workout-list"></div>
+      <div class="section-head"><h2>Отдельные упражнения</h2></div>
       <div id="workoutList" class="workout-list"></div>
     </section>
 
@@ -42,6 +46,16 @@
       </form>
     </section>
 
+    <section id="programEditorView" class="view hidden">
+      <header class="top"><button id="backFromProgram" class="back" aria-label="Назад">‹</button><div><p class="eyebrow">КОНСТРУКТОР</p><h1 id="programEditorTitle">Новая тренировка</h1></div></header>
+      <form id="programForm" class="card editor">
+        <label>Название тренировки<input id="programName" type="text" maxlength="50" required placeholder="Например, День ног"></label>
+        <div id="programExercises"></div>
+        <button id="addProgramExercise" class="secondary wide" type="button">+ Добавить упражнение</button>
+        <button class="primary wide" type="submit">Сохранить тренировку</button>
+      </form>
+    </section>
+
     <section id="timerView" class="view hidden timer-view" aria-live="polite">
       <header class="timer-header"><button id="exitTimer" class="exit" aria-label="Закончить тренировку">×</button><p id="timerName">Планка</p></header>
       <div class="timer-main">
@@ -59,7 +73,7 @@
     </section>
     </section>
   </main>
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
 

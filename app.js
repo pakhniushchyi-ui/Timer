@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 const fields = ['exercise','prep','work','shortRest','cycles','longRest','sets','voice'];
 const defaultSettings = { exercise:'Планка', prep:10, work:30, shortRest:15, cycles:4, longRest:60, sets:3, voice:true };
 let workouts = [], editingId = null;
+let programs = [], editingProgramId = null, programDraft = [];
 let timer = { id:null, settings:null, phase:'ready', set:1, cycle:1, remaining:0, duration:0, endAt:0, interval:null, running:false, halfway:false, lastCountdown:Infinity, lastWorkCountdown:Infinity, readyWarning:false };
 let audioContext = null;
 
@@ -28,6 +29,7 @@ function number(id, min) { const value = Number($(id).value); return Number.isFi
 function readForm() { return { exercise:$('exercise').value.trim() || 'Упражнение', prep:number('prep',0), work:number('work',1), shortRest:number('shortRest',0), cycles:number('cycles',1), longRest:number('longRest',0), sets:number('sets',1), voice:$('voice').checked }; }
 function writeForm(s) { fields.forEach((field) => { $(field).type === 'checkbox' ? $(field).checked=!!s[field] : $(field).value=s[field]; }); }
 function save() { localStorage.setItem('myIntervalWorkouts', JSON.stringify(workouts)); }
+function savePrograms() { localStorage.setItem('myPrograms', JSON.stringify(programs)); }
 function escapeHtml(text) { const e=document.createElement('span'); e.textContent=text; return e.innerHTML; }
 function restore() {
   const stored = JSON.parse(localStorage.getItem('myIntervalWorkouts') || 'null');
@@ -38,15 +40,37 @@ function restore() {
     else workouts=[{ id:makeId(), settings:{...defaultSettings} }];
     save();
   }
-  renderLibrary();
+  programs = JSON.parse(localStorage.getItem('myPrograms') || '[]');
+  renderLibrary(); renderPrograms();
 }
-function show(view) { ['libraryView','editorView','timerView'].forEach((id) => $(id).classList.toggle('hidden', id !== view)); document.body.classList.toggle('timer-open', view==='timerView'); }
+function show(view) { ['libraryView','editorView','programEditorView','timerView'].forEach((id) => $(id).classList.toggle('hidden', id !== view)); document.body.classList.toggle('timer-open', view==='timerView'); }
 function renderLibrary() {
   $('workoutList').innerHTML=workouts.map((item) => {
     const s=item.settings, minutes=Math.ceil((s.prep+s.sets*(s.cycles*s.work+Math.max(0,s.cycles-1)*s.shortRest)+Math.max(0,s.sets-1)*s.longRest)/60);
     return `<article class="workout-card"><h2 class="card-title">${escapeHtml(s.exercise)}</h2><p class="card-info">${s.work} сек работа · ${s.cycles} повт. × ${s.sets} подх. · около ${minutes} мин</p><div class="card-actions"><button class="play" data-action="play" data-id="${item.id}">▶ Начать</button><button class="edit" data-action="edit" data-id="${item.id}">Изменить</button><button class="delete" data-action="delete" data-id="${item.id}" aria-label="Удалить ${escapeHtml(s.exercise)}">Удалить</button></div></article>`;
   }).join('');
 }
+function programMinutes(list) { return Math.ceil(list.reduce((sum,s)=>sum+s.prep+s.sets*(s.cycles*s.work+Math.max(0,s.cycles-1)*s.shortRest)+Math.max(0,s.sets-1)*s.longRest,0)/60); }
+function renderPrograms() {
+  $('programList').innerHTML=programs.length ? programs.map((item)=>`<article class="workout-card"><h2 class="card-title">${escapeHtml(item.name)}</h2><p class="card-info">${item.exercises.length} упражнений · около ${programMinutes(item.exercises)} мин</p><div class="card-actions"><button class="play" data-paction="play" data-id="${item.id}">▶ Начать</button><button class="edit" data-paction="edit" data-id="${item.id}">Изменить</button><button class="delete" data-paction="delete" data-id="${item.id}">Удалить</button></div></article>`).join('') : '<p class="intro">Пока пусто. Нажми +, чтобы собрать первую тренировку.</p>';
+}
+function renderProgramDraft() {
+  $('programExercises').innerHTML=programDraft.map((s,i)=>`<fieldset class="program-exercise"><legend>${i+1}. ${escapeHtml(s.exercise || 'Упражнение')}</legend>
+  <label>Название<input data-idx="${i}" data-field="exercise" type="text" maxlength="40" value="${escapeHtml(s.exercise)}"></label>
+  <div class="grid">
+  <label>Подготовка, сек.<input data-idx="${i}" data-field="prep" type="number" min="0" max="600" inputmode="numeric" value="${s.prep}"></label>
+  <label>Работа, сек.<input data-idx="${i}" data-field="work" type="number" min="1" max="3600" inputmode="numeric" value="${s.work}"></label>
+  <label>Короткий отдых, сек.<input data-idx="${i}" data-field="shortRest" type="number" min="0" max="3600" inputmode="numeric" value="${s.shortRest}"></label>
+  <label>Повторов в подходе<input data-idx="${i}" data-field="cycles" type="number" min="1" max="100" inputmode="numeric" value="${s.cycles}"></label>
+  <label>Большой отдых, сек.<input data-idx="${i}" data-field="longRest" type="number" min="0" max="3600" inputmode="numeric" value="${s.longRest}"></label>
+  <label>Подходов<input data-idx="${i}" data-field="sets" type="number" min="1" max="50" inputmode="numeric" value="${s.sets}"></label>
+  </div>
+  <div class="card-actions"><button type="button" class="edit" data-move="-1" data-idx="${i}">↑ Выше</button><button type="button" class="edit" data-move="1" data-idx="${i}">↓ Ниже</button><button type="button" class="delete" data-remove="${i}">Убрать</button></div></fieldset>`).join('');
+}
+function syncProgramDraft() { document.querySelectorAll('#programExercises input[data-field]').forEach((input)=>{ const s=programDraft[Number(input.dataset.idx)]; if(!s) return; s[input.dataset.field]=input.dataset.field==='exercise' ? input.value.trim() : Math.max(input.dataset.field==='work'||input.dataset.field==='cycles'||input.dataset.field==='sets'?1:0, Math.floor(Number(input.value)||0)); }); }
+function openProgramEditor(item) { editingProgramId=item?.id || null; $('programName').value=item?.name || ''; programDraft=item ? structuredClone(item.exercises) : [{...defaultSettings,exercise:'',voice:true}]; $('programEditorTitle').textContent=item ? 'Изменить тренировку' : 'Новая тренировка'; renderProgramDraft(); show('programEditorView'); }
+function submitProgram(event) { event.preventDefault(); syncProgramDraft(); const exercises=programDraft.filter((s)=>s.exercise).map((s)=>({...s,voice:true})); if(!exercises.length) return alert('Добавь хотя бы одно упражнение с названием.'); const name=$('programName').value.trim() || 'Моя тренировка'; if(editingProgramId) programs=programs.map((p)=>p.id===editingProgramId?{...p,name,exercises}:p); else programs.push({id:makeId(),name,exercises}); savePrograms(); renderPrograms(); show('libraryView'); }
+function startProgram(id) { const item=programs.find((p)=>p.id===id); if(!item) return; programQueue=structuredClone(item.exercises); programIndex=0; $('finishPanel').classList.add('hidden'); document.querySelector('.timer-actions').classList.remove('hidden'); timer={id:'program',settings:structuredClone(programQueue[0]),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false}; ensureAudio(); show('timerView'); requestWakeLock(); if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue(`Начинаем тренировку: ${item.name}. Подготовка`)); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start'); timer.interval=setInterval(tick,200); updateTimer(); }
 function editWorkout(id) { const item=workouts.find((workout) => workout.id===id); if(!item) return; editingId=id; writeForm(item.settings); $('editorTitle').textContent='Изменить упражнение'; show('editorView'); }
 function addWorkout() { editingId=null; writeForm({...defaultSettings,exercise:''}); $('editorTitle').textContent='Новое упражнение'; show('editorView'); $('exercise').focus(); }
 function submitEditor(event) { event.preventDefault(); const settings=readForm(); if(editingId) workouts=workouts.map((workout) => workout.id===editingId ? {...workout,settings} : workout); else workouts.push({id:makeId(),settings}); save(); renderLibrary(); show('libraryView'); }
@@ -145,7 +169,13 @@ function skipPhase() { if(!timer.running || timer.phase==='done' || timer.phase=
 function addTenSeconds() { if(!timer.running || timer.phase==='done' || timer.phase==='stopped') return; timer.remaining+=10; timer.duration+=10; timer.endAt+=10000; if(timer.remaining>3) { timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; } updateTimer(); }
 function exitTimer() { clearInterval(timer.interval); timer.interval=null; timer.running=false; releaseWakeLock(); programQueue=[]; programIndex=0; if('speechSynthesis' in window) speechSynthesis.cancel(); renderLibrary(); show('libraryView'); }
 
-$('addWorkout').addEventListener('click',addWorkout); $('backToLibrary').addEventListener('click',()=>{renderLibrary();show('libraryView')}); $('editorForm').addEventListener('submit',submitEditor);
+$('addWorkout').addEventListener('click',addWorkout);
+$('addProgram').addEventListener('click',()=>openProgramEditor(null));
+$('backFromProgram').addEventListener('click',()=>{renderPrograms();show('libraryView')});
+$('programForm').addEventListener('submit',submitProgram);
+$('addProgramExercise').addEventListener('click',()=>{syncProgramDraft();programDraft.push({...defaultSettings,exercise:'',voice:true});renderProgramDraft();});
+$('programExercises').addEventListener('click',(event)=>{ const remove=event.target.closest('button[data-remove]'); const move=event.target.closest('button[data-move]'); if(remove){syncProgramDraft();programDraft.splice(Number(remove.dataset.remove),1);renderProgramDraft();} if(move){syncProgramDraft();const i=Number(move.dataset.idx),j=i+Number(move.dataset.move);if(j<0||j>=programDraft.length)return;[programDraft[i],programDraft[j]]=[programDraft[j],programDraft[i]];renderProgramDraft();} });
+$('programList').addEventListener('click',(event)=>{ const button=event.target.closest('button[data-paction]'); if(!button) return; const {paction,id}=button.dataset; if(paction==='play') startProgram(id); if(paction==='edit') openProgramEditor(programs.find((p)=>p.id===id)); if(paction==='delete'){ const item=programs.find((p)=>p.id===id); if(item && confirm(`Удалить тренировку «${item.name}»?`)){programs=programs.filter((p)=>p.id!==id);savePrograms();renderPrograms();} } }); $('backToLibrary').addEventListener('click',()=>{renderLibrary();show('libraryView')}); $('editorForm').addEventListener('submit',submitEditor);
 $('workoutList').addEventListener('click',(event)=>{ const button=event.target.closest('button[data-action]'); if(!button) return; const {action,id}=button.dataset; if(action==='play') startWorkout(id); if(action==='edit') editWorkout(id); if(action==='delete') deleteWorkout(id); });
 $('closeFinish').addEventListener('click',exitTimer); $('playPersonal').addEventListener('click',startPersonal); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('plusTen').addEventListener('click',addTenSeconds); $('stop').addEventListener('click',stopWorkout); $('exitTimer').addEventListener('click',exitTimer); restore();
 
