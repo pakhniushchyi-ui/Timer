@@ -20,9 +20,9 @@ const personalProgram = [
 ];
 let programQueue = [], programIndex = 0, wakeLock = null, currentProgramName = 'Тренировка', workoutStartedAt = 0;
 const demoProgram=[
- {exercise:'Приседания',note:'Ноги на ширине плеч, приседай медленно, 10 раз.',prep:15,work:30,shortRest:0,cycles:1,longRest:0,sets:1,voice:true},
- {exercise:'Планка на локтях',note:'Опора на локти и носки, тело одной линией.',prep:15,work:30,shortRest:0,cycles:1,longRest:0,sets:1,voice:true},
- {exercise:'Касания пяток лёжа',note:'Ляг на спину, колени согнуты, касайся пяток в ритме сигналов.',prep:15,work:30,shortRest:0,cycles:1,longRest:0,sets:1,voice:true,rhythm:2}
+ {exercise:'Приседания',note:'Ноги на ширине плеч, приседай медленно, 10 раз.',prep:25,work:30,shortRest:0,cycles:1,longRest:0,sets:1,voice:true},
+ {exercise:'Планка на локтях',note:'Опора на локти и носки, тело одной линией.',prep:25,work:30,shortRest:0,cycles:1,longRest:0,sets:1,voice:true},
+ {exercise:'Касания пяток лёжа',note:'Ляг на спину, колени согнуты, касайся пяток в ритме сигналов.',prep:25,work:30,shortRest:0,cycles:1,longRest:0,sets:1,voice:true,rhythm:2}
 ];
 const templates=[
  {name:'Утренняя разминка',info:'5 упражнений · около 10 минут',exercises:[
@@ -77,7 +77,7 @@ function restore() {
     save();
   }
   programs = JSON.parse(localStorage.getItem('myPrograms') || '[]');
-  renderLibrary(); renderPrograms(); renderTemplates(); renderHistory();
+  renderLibrary(); renderPrograms(); renderHistory(); if(!localStorage.getItem('howSeen')){ $('howItWorks').open=true; localStorage.setItem('howSeen','1'); }
 }
 function show(view) { ['libraryView','editorView','programEditorView','timerView'].forEach((id) => $(id).classList.toggle('hidden', id !== view)); document.body.classList.toggle('timer-open', view==='timerView'); }
 function renderLibrary() {
@@ -213,5 +213,5 @@ $('addProgramExercise').addEventListener('click',()=>{syncProgramDraft();program
 $('programExercises').addEventListener('click',(event)=>{ const remove=event.target.closest('button[data-remove]'); const move=event.target.closest('button[data-move]'); if(remove){syncProgramDraft();programDraft.splice(Number(remove.dataset.remove),1);renderProgramDraft();} if(move){syncProgramDraft();const i=Number(move.dataset.idx),j=i+Number(move.dataset.move);if(j<0||j>=programDraft.length)return;[programDraft[i],programDraft[j]]=[programDraft[j],programDraft[i]];renderProgramDraft();} });
 $('programList').addEventListener('click',(event)=>{ const button=event.target.closest('button[data-paction]'); if(!button) return; const {paction,id}=button.dataset; if(paction==='play') startProgram(id); if(paction==='edit') openProgramEditor(programs.find((p)=>p.id===id)); if(paction==='delete'){ const item=programs.find((p)=>p.id===id); if(item && confirm(`Удалить тренировку «${item.name}»?`)){programs=programs.filter((p)=>p.id!==id);savePrograms();renderPrograms();} } }); $('backToLibrary').addEventListener('click',()=>{renderLibrary();show('libraryView')}); $('editorForm').addEventListener('submit',submitEditor);
 $('workoutList').addEventListener('click',(event)=>{ const button=event.target.closest('button[data-action]'); if(!button) return; const {action,id}=button.dataset; if(action==='play') startWorkout(id); if(action==='edit') editWorkout(id); if(action==='delete') deleteWorkout(id); });
-$('closeFinish').addEventListener('click',exitTimer); $('playDemo').addEventListener('click',()=>startQueue(demoProgram,'Демо-тренировка')); $('templateList').addEventListener('click',(e)=>{const b=e.target.closest('button[data-template]'); if(b) startQueue(templates[Number(b.dataset.template)].exercises,templates[Number(b.dataset.template)].name);}); $('shareResult').addEventListener('click',shareResult); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('plusTen').addEventListener('click',addTenSeconds); $('stop').addEventListener('click',stopWorkout); $('exitTimer').addEventListener('click',exitTimer); restore();
+$('closeFinish').addEventListener('click',exitTimer); $('playDemo').addEventListener('click',()=>startQueue(demoProgram,'Демо-тренировка')); $('shareResult').addEventListener('click',shareResult); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('plusTen').addEventListener('click',addTenSeconds); $('stop').addEventListener('click',stopWorkout); $('exitTimer').addEventListener('click',exitTimer); restore();
 

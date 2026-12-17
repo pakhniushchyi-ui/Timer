@@ -6,25 +6,19 @@
   <meta name="theme-color" content="#eef3f0">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=1">
+  <link rel="stylesheet" href="style.css?v=2">
   <title>Мой таймер</title>
 </head>
 <body>
   <main class="app">
     <section id="libraryView" class="view">
       <header class="top"><div><p class="eyebrow">ТРЕНИРОВКИ</p><h1>Мои упражнения</h1></div><button id="addWorkout" class="round-add" aria-label="Добавить упражнение">+</button></header>
-      <section class="personal">
-        <p class="eyebrow">КАК ЭТО РАБОТАЕТ</p>
-        <h2>Таймер, который ведёт тренировку голосом</h2>
-        <p class="card-info">Выбери готовую тренировку или собери свою. Приложение само называет упражнения, считает подходы, даёт сигналы темпа и говорит, когда отдыхать. Телефон можно положить на пол и не смотреть в экран.</p>
-        <button id="playDemo" class="play wide-play">▶ Попробовать демо · 2 минуты</button>
-        <p class="hint">Демо: приседания, планка и касания пяток — просто чтобы увидеть, как всё работает.</p>
-      </section>
-      <section class="personal">
-        <p class="eyebrow">ГОТОВЫЕ ТРЕНИРОВКИ</p>
-        <h2>Шаблоны</h2>
-        <div id="templateList" class="workout-list"></div>
-      </section>
+      <details id="howItWorks" class="personal how">
+        <summary>Как это работает</summary>
+        <p class="card-info">Собери свою тренировку или отдельное упражнение. Приложение само называет упражнения, считает подходы, даёт сигналы темпа и говорит, когда отдыхать. Телефон можно положить на пол и не смотреть в экран.</p>
+        <button id="playDemo" class="play wide-play">▶ Нажми и проверь · демо 2 минуты</button>
+      </details>
+      
       <section class="personal">
         <p class="eyebrow">ИСТОРИЯ</p>
         <h2>Твоя неделя</h2>
@@ -84,7 +78,7 @@
     </section>
     </section>
   </main>
-  <script src="app.js?v=1"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
 
