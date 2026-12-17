@@ -60,10 +60,10 @@ function renderProgramDraft() {
   <div class="grid">
   <label>Подготовка, сек.<input data-idx="${i}" data-field="prep" type="number" min="0" max="600" inputmode="numeric" value="${s.prep}"></label>
   <label>Работа, сек.<input data-idx="${i}" data-field="work" type="number" min="1" max="3600" inputmode="numeric" value="${s.work}"></label>
-  <label>Короткий отдых, сек.<input data-idx="${i}" data-field="shortRest" type="number" min="0" max="3600" inputmode="numeric" value="${s.shortRest}"></label>
+  <label>Отдых между повторами, сек.<input data-idx="${i}" data-field="shortRest" type="number" min="0" max="3600" inputmode="numeric" value="${s.shortRest}"></label>
   <label>Повторов в подходе<input data-idx="${i}" data-field="cycles" type="number" min="1" max="100" inputmode="numeric" value="${s.cycles}"></label>
-  <label>Большой отдых, сек.<input data-idx="${i}" data-field="longRest" type="number" min="0" max="3600" inputmode="numeric" value="${s.longRest}"></label>
   <label>Подходов<input data-idx="${i}" data-field="sets" type="number" min="1" max="50" inputmode="numeric" value="${s.sets}"></label>
+  <label>Перерыв до следующего упражнения, сек.<input data-idx="${i}" data-field="longRest" type="number" min="0" max="3600" inputmode="numeric" value="${s.longRest}"></label>
   </div>
   <div class="card-actions"><button type="button" class="edit" data-move="-1" data-idx="${i}">↑ Выше</button><button type="button" class="edit" data-move="1" data-idx="${i}">↓ Ниже</button><button type="button" class="delete" data-remove="${i}">Убрать</button></div></fieldset>`).join('');
 }
@@ -76,7 +76,7 @@ function addWorkout() { editingId=null; writeForm({...defaultSettings,exercise:'
 function submitEditor(event) { event.preventDefault(); const settings=readForm(); if(editingId) workouts=workouts.map((workout) => workout.id===editingId ? {...workout,settings} : workout); else workouts.push({id:makeId(),settings}); save(); renderLibrary(); show('libraryView'); }
 function deleteWorkout(id) { const item=workouts.find((workout)=>workout.id===id); if(!item || !confirm(`Удалить «${item.settings.exercise}»?`)) return; workouts=workouts.filter((workout)=>workout.id!==id); save(); renderLibrary(); }
 function format(seconds) { return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`; }
-function phaseText() { return ({ prep:'Подготовка', work:'Работа', short:'Отдых', long:'Большой отдых', done:'Упражнение закончено', stopped:'Тренировка остановлена' })[timer.phase] || ''; }
+function phaseText() { return ({ prep:'Подготовка', work:'Работа', short:'Отдых', long:'Перерыв', done:'Упражнение закончено', stopped:'Тренировка остановлена' })[timer.phase] || ''; }
 function statusText() { return ({ prep:'Приготовься', work:'Работаем', short:'Отдыхаем', long:'Отдыхаем между подходами', done:'Отличная работа!', stopped:'Без фанфар. Отдохни.' })[timer.phase] || ''; }
 function updateTimer() {
   const s=timer.settings; if(!s) return;

@@ -54,3 +54,28 @@ body[data-phase="prep"] .phase{background:#ff9f0a;color:#fff;border:0}
 .program-exercise{border:0;background:#2c2c2e;border-radius:18px}
 .program-exercise input[type=text],.program-exercise input[type=number]{background:#3a3a3c}
 .switch input{accent-color:#30d158}
+
+/* Soft light liquid-glass v15 */
+:root{color-scheme:light;--bg:#eef3f0;--card:rgba(255,255,255,.62);--line:rgba(60,80,70,.14);--muted:#6b7a72;--text:#1d2a24;--accent:#4caf8d;--rest:#6aa8d8;--danger:#d96a5f}
+body{background:
+ radial-gradient(600px 400px at 15% 0%,rgba(168,216,190,.75),transparent 60%),
+ radial-gradient(550px 420px at 90% 12%,rgba(178,205,235,.75),transparent 60%),
+ radial-gradient(650px 500px at 50% 105%,rgba(245,222,190,.8),transparent 60%),
+ linear-gradient(160deg,#f2f6f3,#e9f0ee 55%,#eef2ea);
+ background-attachment:fixed;color:var(--text)}
+.personal,.workout-card,.card,.editor,.finish-panel{background:rgba(255,255,255,.58);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.75);box-shadow:0 10px 30px rgba(90,120,105,.14)}
+.program-list span{background:rgba(255,255,255,.65);color:#4c5f55;border:1px solid rgba(255,255,255,.8)}
+.play,.primary,.round-add{background:#57b894;color:#fff;box-shadow:0 6px 16px rgba(87,184,148,.35)}
+.edit,.secondary,.back,.exit{background:rgba(255,255,255,.75);color:#2c3e35;border:1px solid rgba(255,255,255,.9)}
+.delete{color:#d96a5f}
+input[type=text],input[type=number]{background:rgba(255,255,255,.8);border:1px solid rgba(60,80,70,.12);color:#1d2a24}
+.phase{background:rgba(255,255,255,.7);color:#2c3e35}
+body[data-phase="work"] .phase{background:#57b894;color:#fff}
+body[data-phase="short"] .phase,body[data-phase="long"] .phase{background:#7db3dd;color:#fff}
+body[data-phase="prep"] .phase{background:#e8b26a;color:#fff}
+.bar{background:rgba(60,80,70,.14)}
+.timer-actions .text-button{background:rgba(217,106,95,.14);color:#c4554a}
+.program-exercise{background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8)}
+.program-exercise input[type=text],.program-exercise input[type=number]{background:rgba(255,255,255,.85)}
+.switch input{accent-color:#57b894}
+.eyebrow{color:#7d9186}
