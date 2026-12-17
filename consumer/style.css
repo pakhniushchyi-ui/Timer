@@ -120,3 +120,27 @@ h1,.section-head h2{text-shadow:0 1px 12px rgba(255,255,255,.7)}
 .glass-head h2{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.3);margin:0 auto}
 .intro.compact{margin:8px 4px 12px;color:rgba(255,255,255,.92);text-shadow:0 1px 8px rgba(0,0,0,.35)}
 .eyebrow{color:#7d9186}
+
+/* Consumer v4: readable frosted glass over darkened photo */
+body::before{content:'';position:fixed;inset:0;background:rgba(18,28,34,.38);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);z-index:-1}
+.app{position:relative}
+.personal,.workout-card,.card,.editor,.finish-panel,.glass-head{background:rgba(248,250,249,.82);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);border:1px solid rgba(255,255,255,.9);box-shadow:0 24px 48px rgba(10,18,24,.38),0 4px 12px rgba(10,18,24,.22);color:#1d2a24}
+.card-info,.hint,.intro,.progress,.instruction,.next-up{color:#52645a}
+.card-title,.personal h2,.glass-head h2{color:#1d2a24;text-shadow:none}
+.play,.primary,.round-add{background:rgba(255,255,255,.96);color:#1d2a24;box-shadow:0 12px 26px rgba(10,18,24,.3);border:1px solid #fff;font-weight:800}
+.edit,.secondary,.back,.exit{background:rgba(255,255,255,.88);color:#1d2a24;box-shadow:0 10px 22px rgba(10,18,24,.26);border:1px solid rgba(255,255,255,.95);font-weight:700}
+.delete{color:#c4554a;font-weight:700}
+.timer-main{background:rgba(248,250,249,.84);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3);border:1px solid rgba(255,255,255,.9);border-radius:28px;box-shadow:0 24px 48px rgba(10,18,24,.38);padding:22px 16px;margin:14px 0}
+.time{color:#16211c}
+.status{color:#1d2a24}
+.phase{background:#1d2a24;color:#fff}
+body[data-phase="work"] .phase{background:#2e7d5b;color:#fff}
+body[data-phase="short"] .phase,body[data-phase="long"] .phase{background:#3d6f9e;color:#fff}
+body[data-phase="prep"] .phase{background:#b97a2e;color:#fff}
+.timer-header p{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.bar{background:rgba(29,42,36,.16)}
+.week-day{background:rgba(255,255,255,.75);color:#52645a}
+.week-day.done{background:#1d2a24;color:#fff}
+input[type=text],input[type=number]{background:rgba(255,255,255,.95);color:#1d2a24;border:1px solid rgba(29,42,36,.14)}
+.program-exercise{background:rgba(255,255,255,.66)}
+.intro.compact{color:#fff}
