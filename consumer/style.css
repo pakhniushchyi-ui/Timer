@@ -318,3 +318,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .level-selector button.active-level{background:linear-gradient(145deg,#e8cf9a,#c99a5b);color:#2a2118}
 #myPrograms input[type=range]{width:100%;min-height:44px}
 .timer-header p{position:static}
+
+/* v24 progression control */
+#myPrograms .card-info{display:block;line-height:1.6}
+#myPrograms button[data-madj]{min-width:52px;min-height:52px;font-size:1.3rem}
+.timer-header{position:static;margin-bottom:8px}
