@@ -339,3 +339,10 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .exercise-settings h4{margin:0}
 .adj-row{display:grid;grid-template-columns:52px minmax(40px,1fr) 52px;align-items:center;gap:12px;text-align:center}
 .adj-row button{width:52px;height:52px}
+
+/* v28 progress: month nav + weight chart */
+.cal-nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;margin:10px 0 4px}
+.cal-nav h3{text-align:center;margin:0;text-transform:capitalize}
+.cal-nav button{min-height:48px;font-size:1.4rem}
+.weight-chart{width:100%;height:auto;display:block}
+.weight-chart circle{cursor:pointer}
