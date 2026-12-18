@@ -233,7 +233,7 @@ $('saveWeight')?.addEventListener('click',()=>{const kg=Number($('weightInput').
 renderProgress();
 
 // Separate screens v9
-const screenMap={home:['progressWidget','howItWorks','workoutsSection','programList','ideasSection'],exercises:['exercisesSection','workoutList'],progress:['historySection','progressWidget'],settings:['settingsSection']};
+const screenMap={home:['myPrograms','progressWidget','howItWorks','workoutsSection','programList','ideasSection'],exercises:['exercisesSection','workoutList'],progress:['historySection','progressWidget'],settings:['settingsSection']};
 function showScreen(name){ const show=new Set(screenMap[name]||screenMap.home); ['progressWidget','howItWorks','workoutsSection','programList','exercisesSection','workoutList','historySection','settingsSection','ideasSection'].forEach((id)=>{const el=document.getElementById(id); if(el) el.style.display=show.has(id)?'':'none';}); document.querySelectorAll('.bottom-nav button').forEach((b)=>b.classList.toggle('active',b.dataset.screen===name)); window.scrollTo({top:0}); }
 document.querySelectorAll('.bottom-nav button').forEach((b)=>{ b.dataset.screen={top:'home',exercisesSection:'exercises',workoutsSection:'home',historySection:'progress'}[b.dataset.nav]||'home'; b.onclick=()=>showScreen(b.dataset.screen); });
 showScreen('home');
@@ -253,3 +253,34 @@ $('ideaCarousel')?.addEventListener('click',(e)=>{const b=e.target.closest('butt
 renderIdeas();
 
 $('backFromIdea')?.addEventListener('click',()=>show('libraryView'));
+
+const myPrograms=[
+{id:'back',name:'Моя поясница',desc:'Персональная гимнастика',exercises:[['Птица-собака',60,'На четвереньках вытяни противоположные руку и ногу, таз неподвижен.'],['Касания пяток лёжа',60,'Ляг на спину, колени согнуты, тянись рукой к пятке той же стороны.'],['Мёртвый жук',60,'Руки вверх, ноги согнуты, опускай противоположные руку и ногу, поясница на полу.'],['Глубокие приседания',45,'Одна гантель 5 кг у груди, присядь глубоко и встань.'],['Румынская тяга',45,'Две гантели по 5 кг, таз назад, спина ровная.'],['Ягодичный мост с подъёмом ноги',48,'Таз поднят, поочерёдно выпрямляй ноги вверх.'],['Подъём ноги лёжа на животе',48,'Ляг на живот, поднимай прямую ногу, таз прижат.'],['Боковая планка',40,'Локоть под плечом, корпус ровный, половина времени вторая сторона.'],['Отжимания',35,'Тело ровное, опускайся и выталкивай себя вверх.'],['Планка',45,'Предплечья в пол, тело ровное.']],fixed:true},
+{id:'A',name:'Силовая A',desc:'Грудь, плечи, трицепс, ноги',exercises:[
+['Жим гантелей лёжа',[[5,2,8],[5,2,10],[6,2,10],[6,3,10],[7,3,10]],'Ляг на пол, колени согнуты, гантели над грудью. Опускай медленно, выжимай без отбива, поясницу не прогибай.'],
+['Отжимания от пола',[[0,2,8],[0,2,10],[0,2,12],[0,3,10],[0,3,12]],'Ладони чуть шире плеч, тело ровное. Опускайся и выталкивай себя вверх.'],
+['Приседания с гантелью',[[0,2,8],[5,2,8],[5,2,10],[7.5,2,10],[10,3,10]],'Стопы на ширине плеч, вся стопа на полу, колени по носкам, глубина комфортная.'],
+['Подъёмы гантелей в стороны',[[2,2,10],[2,2,12],[3,2,10],[3,3,12],[4,3,12]],'Локти слегка согнуты, руки до уровня плеч, без раскачки и пожимания плечами.'],
+['Разгибания гантелей лёжа',[[3,2,10],[3,2,12],[4,2,10],[4,3,12],[5,3,12]],'Ляг на пол, плечи неподвижны, сгибай и разгибай локти плавно.'],
+['Подъёмы на носки',[[0,2,12],[0,2,15],[5,2,12],[5,3,15],[7.5,3,15]],'Держись за опору, поднимись на носки, задержись, опустись медленно.']]},
+{id:'B',name:'Силовая B',desc:'Спина, бицепс, ягодицы, ноги',exercises:[
+['Тяга гантели одной рукой с опорой',[[5,2,10],[5,2,12],[6,2,10],[7,3,10],[8,3,12]],'Рука на устойчивом стуле, корпус контролируй, тяни гантель к бедру, не скручивайся. Повторения на каждую сторону.'],
+['Сгибания на бицепс',[[4,2,10],[4,2,12],[5,2,10],[6,2,10],[7,3,10]],'Локти у корпуса, без раскачки и помощи поясницей, опускай под контролем.'],
+['Ягодичный мост',[[0,2,10],[0,2,12],[5,2,10],[5,3,12],[7.5,3,12]],'Стопы на полу, поднимай таз ягодицами, без сильного прогиба поясницы.'],
+['Сплит-приседания',[[0,2,8],[0,2,10],[5,2,8],[5,2,10],[7.5,3,10]],'Держись за опору при необходимости, глубина комфортная. Повторения на каждую ногу.'],
+['Молотковые сгибания',[[4,2,10],[4,2,12],[5,2,10],[6,2,10],[7,3,10]],'Ладони друг к другу, локти у корпуса, без раскачки.'],
+['Подъёмы на заднюю дельту лёжа',[[1,2,10],[1,2,12],[2,2,10],[2,3,12],[3,3,12]],'Лёжа на животе, если удобно, поднимай лёгкие гантели в стороны, шею не напрягай.']]},
+{id:'C',name:'Силовая C',desc:'Всё тело, плечи и руки',exercises:[
+['Жим гантелей лёжа',[[5,2,8],[5,2,10],[6,2,10],[6,3,10],[7,3,10]],'Ляг на пол, гантели над грудью, опускай медленно и выжимай вверх.'],
+['Тяга гантели одной рукой с опорой',[[5,2,10],[5,2,12],[6,2,10],[7,3,10],[8,3,12]],'Опора на стул, тяни к бедру, без скручивания. На каждую сторону.'],
+['Жим гантелей вверх сидя',[[3,2,8],[3,2,10],[4,2,8],[4,2,10],[5,3,10]],'Сядь устойчиво, гантели у плеч, выжимай вверх без прогиба поясницы.'],
+['Молотковые сгибания',[[4,2,10],[4,2,12],[5,2,10],[6,2,10],[7,3,10]],'Ладони друг к другу, локти у корпуса.'],
+['Разгибания гантелей лёжа',[[3,2,10],[3,2,12],[4,2,10],[4,3,12],[5,3,12]],'Плечи неподвижны, разгибай локти плавно.'],
+['Подъёмы гантелей в стороны',[[2,2,10],[2,2,12],[3,2,10],[3,3,12],[4,3,12]],'До уровня плеч, без раскачки.'],
+['Подъёмы на носки',[[0,2,12],[0,2,15],[5,2,12],[5,3,15],[7.5,3,15]],'С опорой, медленно вверх и вниз.']]}];
+function myLevel(pid,i){return Number(localStorage.getItem(`myLevel:${pid}:${i}`)||localStorage.getItem('myProgramLevel:'+pid)||1)}
+function myQueue(p){ if(p.fixed) return p.exercises.map(([exercise,work,note])=>({exercise,note,prep:30,work,shortRest:30,cycles:1,longRest:35,sets:2,voice:true})); return p.exercises.map(([exercise,levels,tech],i)=>{const lvl=myLevel(p.id,i); const [kg,sets,reps]=levels[lvl-1]; const pct=Number(localStorage.getItem(`myPct:${p.id}:${i}`)||0); const adjKg=kg?Math.max(1,Math.round(kg*(1+pct/100)*2)/2):0; const adjReps=Math.max(4,Math.round(reps*(1+pct/200))); const weightText=adjKg?`Возьми гантели по ${adjKg} килограммов. `:'Без веса. '; return {exercise,note:`${weightText}${sets} подхода по ${adjReps} повторений. Уровень ${lvl}. ${tech}`,prep:40,work:Math.max(35,adjReps*4),shortRest:90,cycles:1,longRest:60,sets,voice:true};}); }
+function renderMyPrograms(){ $('myPrograms').innerHTML='<p class="eyebrow">МОИ ПРОГРАММЫ</p><h2>Основные тренировки</h2>'+myPrograms.map((p)=>{const q=myQueue(p); return `<article class="workout-card"><h3 class="card-title">${p.name}</h3><p class="card-info">${p.desc} · ${p.exercises.length} упражнений · ≈${programMinutes(q)} мин</p>${p.fixed?'':`<p class="card-info">Уровень программы: ${[1,2,3,4,5].map((l)=>`<button type="button" data-mprog="${p.id}|${l}">${l}</button>`).join(' ')}</p><details><summary>Настройки упражнений</summary>${p.exercises.map(([name,levels],i)=>{const lvl=myLevel(p.id,i);const [kg,sets,reps]=levels[lvl-1];return `<p class="card-info">${name}: уровень ${lvl}, ${kg?kg+' кг, ':''}${sets}×${reps} ${[1,2,3,4,5].map((l)=>`<button type="button" data-mex="${p.id}|${i}|${l}">${l}</button>`).join(' ')} <select data-mpct="${p.id}|${i}">${[-30,-20,-10,0,10,20,30,40,50].map((v)=>`<option value="${v}" ${Number(localStorage.getItem(`myPct:${p.id}:${i}`)||0)===v?'selected':''}>${v>0?'+':''}${v}%</option>`).join('')}</select></p>`;}).join('')}</details>`}<div class="card-actions"><button class="play" data-mstart="${p.id}">▶ Начать</button></div></article>`;}).join(''); }
+$('myPrograms')?.addEventListener('click',(e)=>{const pr=e.target.closest('button[data-mprog]'); if(pr){const [pid,l]=pr.dataset.mprog.split('|'); localStorage.setItem('myProgramLevel:'+pid,l); const p=myPrograms.find((x)=>x.id===pid); p.exercises.forEach((_,i)=>localStorage.removeItem(`myLevel:${pid}:${i}`)); renderMyPrograms(); return;} const ex=e.target.closest('button[data-mex]'); if(ex){const [pid,i,l]=ex.dataset.mex.split('|'); localStorage.setItem(`myLevel:${pid}:${i}`,l); renderMyPrograms(); return;} const st=e.target.closest('button[data-mstart]'); if(st){const p=myPrograms.find((x)=>x.id===st.dataset.mstart); startQueue(myQueue(p),p.name);}});
+$('myPrograms')?.addEventListener('change',(e)=>{const sel=e.target.closest('select[data-mpct]'); if(sel){const [pid,i]=sel.dataset.mpct.split('|'); localStorage.setItem(`myPct:${pid}:${i}`,sel.value); renderMyPrograms();}});
+renderMyPrograms();
