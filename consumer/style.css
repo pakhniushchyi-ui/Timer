@@ -352,3 +352,14 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .week-strip span{flex:1;text-align:center;padding:10px 0;border-radius:14px;background:rgba(255,255,255,.06)}
 .week-strip span.done{background:rgba(255,176,102,.4)}
 .weight-line{width:100%;height:90px}
+
+body{background:linear-gradient(160deg,#06121f,#0a2a26 45%,#10233a);background-size:200% 200%;animation:bgmove 24s ease-in-out infinite alternate}
+@keyframes bgmove{from{background-position:0% 0%}to{background-position:100% 100%}}
+.progress-widget{box-shadow:0 0 32px rgba(120,200,255,.18),inset 0 0 24px rgba(255,255,255,.04);animation:glow 6s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 18px rgba(120,200,255,.12)}to{box-shadow:0 0 38px rgba(255,176,102,.22)}}
+.ring-wrap{display:flex;align-items:center;gap:14px;margin:10px 0}
+.ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#ffb066 calc(var(--p)*1%),rgba(255,255,255,.12) 0);transition:--p 1s}
+.ring b{background:#0b1c2a;border-radius:50%;width:58px;height:58px;display:grid;place-items:center}
+.metric-switch{display:flex;gap:8px;margin:10px 0}
+.metric-switch button{flex:1;min-height:44px}
+@media (prefers-reduced-motion:reduce){body,.progress-widget{animation:none}}

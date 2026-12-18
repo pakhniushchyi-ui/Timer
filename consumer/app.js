@@ -318,7 +318,9 @@ function renderProgressModule(){
     const pts=vals.map((v,i)=>`${10+i*(280/(vals.length-1))},${80-((v-mn)/sp)*65}`).join(' ');
     line=`<svg class="weight-line" viewBox="0 0 300 90" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ffb066" stroke-width="3"/>${vals.map((v,i)=>`<circle cx="${10+i*(280/(vals.length-1))}" cy="${80-((v-mn)/sp)*65}" r="4" fill="#ffb066"/>`).join('')}</svg>`;}
   extra.innerHTML=`<p class="card-info">Вес: ${lastW?lastW.kg+' кг'+delta:'не записан'} · Последняя тренировка: ${entries[0]?entries[0].date:'—'}</p>
-  <div class="week-strip">${strip}</div>${line}
+  <div class="ring-wrap"><div class="ring" style="--p:${Math.min(100,entries.filter(e=>(Date.now()-new Date(e.date))/864e5<7).length/3*100)}"><b>${entries.filter(e=>(Date.now()-new Date(e.date))/864e5<7).length}/3</b></div><p class="card-info">Силовые тренировки за неделю<br>Цель: Альфа · Бета · Гамма</p></div>
+  <div class="metric-switch"><button type="button" data-metric="weight">Вес</button><button type="button" data-metric="activity">Активность</button></div>
+  <div id="metricChart">${line}</div><div class="week-strip">${strip}</div>
   <h3>Активность по неделям</h3><div class="act-bars">${bars}</div>
   <h3>Последние тренировки</h3>${recent}`;
   extra.querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{
@@ -335,3 +337,11 @@ function renderProgressModule(){
 }
 renderProgressModule();
 const _origRecord=recordHistory;
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');if(!b)return;
+ const host=document.getElementById('metricChart');if(!host)return;
+ if(b.dataset.metric==='activity'){const entries=historyEntries();let bars='';
+  for(let w=7;w>=0;w--){const end=Date.now()-w*7*864e5,start=end-7*864e5;const n=entries.filter(x=>{const t=new Date(x.date).getTime();return t>start&&t<=end;}).length;
+  bars+=`<div class="act-bar"><i style="height:${8+n*14}px"></i><small>${n}</small></div>`;}
+  host.innerHTML=`<div class="act-bars">${bars}</div>`;}
+ else renderProgressModule();});
