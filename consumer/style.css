@@ -380,3 +380,7 @@ body{background:linear-gradient(160deg,#06121f,#0a2a26 45%,#10233a);background-s
 .ring-wrap{margin:0}
 .metric-switch{margin:0}
 .week-strip{margin:0}
+.weight-box{display:flex!important;flex-direction:row!important;gap:8px;width:100%}
+.weight-box input{flex:1;min-width:0;margin:0!important}
+.weight-box button{flex:0 0 auto}
+.progress-widget{min-height:0!important;height:auto!important}
