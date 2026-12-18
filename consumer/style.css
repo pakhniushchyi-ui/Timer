@@ -346,3 +346,9 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .cal-nav button{min-height:48px;font-size:1.4rem}
 .weight-chart{width:100%;height:auto;display:block}
 .weight-chart circle{cursor:pointer}
+
+.status{font-size:15px!important;font-weight:600;text-align:center;margin:6px auto 14px;position:relative;z-index:2}
+.week-strip{display:flex;gap:8px;justify-content:space-between;margin:12px 0}
+.week-strip span{flex:1;text-align:center;padding:10px 0;border-radius:14px;background:rgba(255,255,255,.06)}
+.week-strip span.done{background:rgba(255,176,102,.4)}
+.weight-line{width:100%;height:90px}
