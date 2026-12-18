@@ -406,3 +406,9 @@ html,body{overflow-x:hidden;max-width:100vw}
 .kcal-row,.weight-box,.metric-switch,.week-strip,.act-bars{max-width:100%}
 .kcal-row button,.weight-box button{white-space:nowrap}
 .act-bar{min-width:0}
+
+html,body{background:radial-gradient(circle at 10% 15%,rgba(255,170,60,.55),transparent 30%),radial-gradient(circle at 90% 20%,rgba(70,140,255,.5),transparent 32%),radial-gradient(circle at 80% 85%,rgba(255,140,50,.4),transparent 30%),linear-gradient(165deg,#081426,#0d2138 55%,#1a2f22)!important;background-attachment:fixed!important}
+.personal,.progress-widget{background:rgba(16,32,52,.72)!important;backdrop-filter:blur(18px)}
+.kcal-row input,.weight-box input{width:auto!important;flex:1 1 0!important;min-width:0!important}
+.kcal-row button,.weight-box button{flex:0 0 auto!important}
+.app{width:100%!important;max-width:620px;box-sizing:border-box}
