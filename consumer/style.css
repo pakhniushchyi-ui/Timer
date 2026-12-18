@@ -417,3 +417,9 @@ body{padding-bottom:96px}
 .bottom-nav{transform:none!important;width:auto!important;margin:0!important}
 .bottom-nav{display:none!important}
 body{padding-bottom:24px}
+html,body{background:radial-gradient(circle at 8% 12%,rgba(255,185,70,.95) 0 26px,transparent 70px),radial-gradient(circle at 92% 18%,rgba(255,160,60,.9) 0 22px,transparent 64px),radial-gradient(circle at 85% 55%,rgba(255,200,90,.85) 0 30px,transparent 80px),radial-gradient(circle at 12% 70%,rgba(90,160,255,.8) 0 24px,transparent 70px),radial-gradient(circle at 50% 92%,rgba(255,170,70,.75) 0 28px,transparent 78px),radial-gradient(circle at 30% 40%,rgba(80,255,190,.45) 0 18px,transparent 56px),linear-gradient(165deg,#071224,#0c2140 55%,#12291f)!important;background-attachment:fixed!important;animation:bokehshift 16s ease-in-out infinite alternate}
+@keyframes bokehshift{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:14px 20px,-16px 12px,-10px -18px,18px -12px,-14px -16px,10px 14px,0 0}}
+.personal,.progress-widget,.workout-card{position:relative;overflow:hidden}
+.personal::after,.workout-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,220,160,.14) 48%,rgba(160,210,255,.12) 55%,transparent 72%);transform:translateX(-120%);animation:glassshine 7s ease-in-out infinite;pointer-events:none}
+@keyframes glassshine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){html,body,.personal::after,.workout-card::after{animation:none}}
