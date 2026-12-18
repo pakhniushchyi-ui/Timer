@@ -372,3 +372,11 @@ body{background:linear-gradient(160deg,#06121f,#0a2a26 45%,#10233a);background-s
 .act-bars{height:56px}
 .kcal-row{display:flex;gap:8px;margin:10px 0}.kcal-row input{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){.progress-widget::before{animation:none}}
+.progress-widget{display:grid;gap:8px;align-content:start}
+.progress-widget .card-info{margin:0}
+.progress-widget .weight-box{margin:0}
+#progressExtra{display:grid;gap:8px}
+#progressExtra h3{margin:6px 0 0;font-size:1rem}
+.ring-wrap{margin:0}
+.metric-switch{margin:0}
+.week-strip{margin:0}
