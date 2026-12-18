@@ -305,3 +305,8 @@ button{border-radius:18px}
 #stop{grid-column:1/-1;justify-self:center;border:1px solid rgba(216,140,120,.7);color:#f0c4b8;background:rgba(90,44,38,.35);border-radius:99px;padding:9px 26px}
 body::before{filter:blur(6px) brightness(.72)}
 .card,.personal,.idea-card{border:1px solid rgba(240,234,214,.42);box-shadow:0 20px 40px rgba(8,12,10,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+
+/* v20 settings touch targets */
+#myPrograms button{min-height:44px;min-width:44px;padding:8px 12px}
+#myPrograms details{margin:8px 0}
+#myPrograms summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
