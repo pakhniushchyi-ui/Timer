@@ -323,3 +323,14 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 #myPrograms .card-info{display:block;line-height:1.6}
 #myPrograms button[data-madj]{min-width:52px;min-height:52px;font-size:1.3rem}
 .timer-header{position:static;margin-bottom:8px}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0}
+.cal-wd{text-align:center;opacity:.7;font-size:12px}
+.cal-day{min-height:40px;border-radius:12px}
+.cal-day.done{background:rgba(255,176,102,.35)}
+.cal-day.today{outline:2px solid #ffb066}
+.act-bars{display:flex;align-items:flex-end;gap:8px;height:80px}
+.act-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.act-bar i{display:block;width:100%;background:#ffb066;border-radius:6px 6px 0 0}
+.adj-row{display:grid;grid-template-columns:52px minmax(40px,1fr) 52px;align-items:center;gap:12px}
+.adj-row button{width:52px;height:52px;flex-shrink:0}

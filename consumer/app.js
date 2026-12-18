@@ -286,3 +286,36 @@ let openMySettings=sessionStorage.getItem('openMySettings')||''; function render
 $('myPrograms')?.addEventListener('toggle',(e)=>{if(e.target.dataset?.mdetails){openMySettings=e.target.open?e.target.dataset.mdetails:'';sessionStorage.setItem('openMySettings',openMySettings);}},true); $('myPrograms')?.addEventListener('click',(e)=>{const pr=e.target.closest('button[data-mprog]'); if(pr){const [pid,l]=pr.dataset.mprog.split('|'); localStorage.setItem('myProgramLevel:'+pid,l); const p=myPrograms.find((x)=>x.id===pid); p.exercises.forEach((_,i)=>localStorage.removeItem(`myLevel:${pid}:${i}`)); renderMyPrograms(); return;} const ex=e.target.closest('button[data-mex]'); if(ex){const [pid,i,l]=ex.dataset.mex.split('|'); localStorage.setItem(`myLevel:${pid}:${i}`,l); renderMyPrograms(); return;} const ad=e.target.closest('button[data-madj]'); if(ad){const [pid,i,d]=ad.dataset.madj.split('|'); const v=Number(localStorage.getItem(`myAdj:${pid}:${i}`)||0)+Number(d); localStorage.setItem(`myAdj:${pid}:${i}`,Math.max(-3,Math.min(10,v))); renderMyPrograms(); return;} const rs=e.target.closest('button[data-mreset]'); if(rs){const [pid,i]=rs.dataset.mreset.split('|'); localStorage.removeItem(`myKg:${pid}:${i}`); localStorage.removeItem(`myPct:${pid}:${i}`); localStorage.removeItem(`myAdj:${pid}:${i}`); renderMyPrograms(); return;} const st=e.target.closest('button[data-mstart]'); if(st){const p=myPrograms.find((x)=>x.id===st.dataset.mstart); startQueue(myQueue(p),p.name);}});
 $('myPrograms')?.addEventListener('input',(e)=>{const r=e.target.closest('input[type=range][data-mpct]'); if(r){const [pid,i]=r.dataset.mpct.split('|'); localStorage.setItem(`myPct:${pid}:${i}`,r.value); const lbl=r.nextElementSibling; if(lbl) lbl.textContent=r.value+'%'; const row=r.closest('p'); const tot=row?.querySelector('[data-mtotal]'); if(tot) tot.textContent=Math.max(4,Math.round(Number(tot.dataset.baseReps)*(1+Number(r.value)/200))); const kgIn=row?.querySelector('input[data-mkg]'); const prog=myPrograms.find((x)=>x.id===pid); const baseKg=prog?.exercises[Number(i)]?.[1]?.[myLevel(pid,Number(i))-1]?.[0]; if(kgIn && baseKg && !localStorage.getItem(`myKg:${pid}:${i}`)) kgIn.value=Math.max(1,Math.round(baseKg*(1+Number(r.value)/100)*2)/2);}}); $('myPrograms')?.addEventListener('change',(e)=>{const kgIn=e.target.closest('input[data-mkg]'); if(kgIn){const [pid,i]=kgIn.dataset.mkg.split('|'); if(kgIn.value) localStorage.setItem(`myKg:${pid}:${i}`,kgIn.value); else localStorage.removeItem(`myKg:${pid}:${i}`); renderMyPrograms(); return;} const sel=e.target.closest('select[data-mpct]'); if(sel){const [pid,i]=sel.dataset.mpct.split('|'); localStorage.setItem(`myPct:${pid}:${i}`,sel.value); renderMyPrograms();}});
 renderMyPrograms();
+
+function renderProgressModule(){
+  const host=document.getElementById('progressWidget'); if(!host)return;
+  let extra=document.getElementById('progressExtra');
+  if(!extra){extra=document.createElement('div');extra.id='progressExtra';host.appendChild(extra);}
+  const entries=historyEntries(); const dates=new Set(historyDates());
+  const weights=JSON.parse(localStorage.getItem('weightLog')||'[]');
+  const now=new Date(); const y=now.getFullYear(),m=now.getMonth();
+  const first=new Date(y,m,1); const startOffset=(first.getDay()+6)%7; const daysIn=new Date(y,m+1,0).getDate();
+  let cells=''; const wd=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<span class="cal-wd">${d}</span>`).join('');
+  for(let i=0;i<startOffset;i++)cells+='<span></span>';
+  for(let d=1;d<=daysIn;d++){const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    cells+=`<button type="button" class="cal-day${dates.has(key)?' done':''}${d===now.getDate()?' today':''}" data-cal="${key}">${d}</button>`;}
+  const monthName=now.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+  // weekly activity last 8 weeks
+  let bars=''; for(let w=7;w>=0;w--){const end=Date.now()-w*7*864e5,start=end-7*864e5;
+    const n=entries.filter(e=>{const t=new Date(e.date).getTime();return t>start&&t<=end;}).length;
+    bars+=`<div class="act-bar"><i style="height:${8+n*14}px"></i><small>${n}</small></div>`;}
+  const lastW=weights[weights.length-1], prevW=weights[weights.length-2];
+  const delta=lastW&&prevW?` (${lastW.kg-prevW.kg>0?'+':''}${(lastW.kg-prevW.kg).toFixed(1)} кг)`:'';
+  const recent=entries.slice(0,5).map(e=>`<p class="recent-row"><strong>${escapeHtml(e.name)}</strong> · ${e.date}</p>`).join('')||'<p class="card-info">Пока нет завершённых тренировок.</p>';
+  extra.innerHTML=`<p class="card-info">Вес: ${lastW?lastW.kg+' кг'+delta:'не записан'} · Последняя тренировка: ${entries[0]?entries[0].date:'—'}</p>
+  <h3>${monthName}</h3><div class="cal-grid">${wd}${cells}</div><div id="calDetail"></div>
+  <h3>Активность по неделям</h3><div class="act-bars">${bars}</div>
+  <h3>Вес тела</h3><p class="card-info">${weights.length>1?weights.slice(-8).map(w=>`${w.date}: ${w.kg} кг`).join(' · '):'Нужно ещё измерение, чтобы видеть динамику.'}</p>
+  <h3>Последние тренировки</h3>${recent}`;
+  extra.querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{
+    const day=entries.filter(e=>e.date===b.dataset.cal);
+    document.getElementById('calDetail').innerHTML=day.length?day.map(e=>`<p><strong>${escapeHtml(e.name)}</strong><br>${e.exercises.map(escapeHtml).join(' · ')}</p>`).join(''):'<p>В этот день тренировок не было.</p>';
+  }));
+}
+renderProgressModule();
+const _origRecord=recordHistory;
