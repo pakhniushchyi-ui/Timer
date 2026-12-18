@@ -210,7 +210,7 @@ input[type=range]{width:100%;accent-color:#ffb066;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* Consumer v8 compact progress */
-.progress-widget{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:16px 18px}
+.progress-widget{display:block;padding:16px 18px} #progressExtra{width:100%;min-width:0} .weight-box{display:flex;gap:8px;margin:10px 0}
 .progress-widget h2{margin:.15rem 0;font-size:1.5rem}
 .weight-box{display:grid;gap:7px;justify-items:end}
 .weight-box input{width:104px;padding:9px 10px}
@@ -334,3 +334,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .act-bar i{display:block;width:100%;background:#ffb066;border-radius:6px 6px 0 0}
 .adj-row{display:grid;grid-template-columns:52px minmax(40px,1fr) 52px;align-items:center;gap:12px}
 .adj-row button{width:52px;height:52px;flex-shrink:0}
+
+.exercise-settings{display:grid;gap:10px;padding:12px 0;border-top:1px solid rgba(255,255,255,.12)}
+.exercise-settings h4{margin:0}
+.adj-row{display:grid;grid-template-columns:52px minmax(40px,1fr) 52px;align-items:center;gap:12px;text-align:center}
+.adj-row button{width:52px;height:52px}
