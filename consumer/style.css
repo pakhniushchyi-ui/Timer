@@ -400,3 +400,9 @@ body{background:linear-gradient(160deg,#06121f,#0a2a26 45%,#10233a);background-s
 .progress-widget{grid-auto-rows:min-content!important}
 .ring-wrap{height:auto!important;margin:0!important}
 body{background-image:radial-gradient(circle at 15% 20%,rgba(255,190,90,.35),transparent 22%),radial-gradient(circle at 85% 15%,rgba(90,160,255,.32),transparent 24%),radial-gradient(circle at 70% 80%,rgba(80,255,170,.22),transparent 26%),linear-gradient(160deg,#06121f,#0a2a26 45%,#10233a);background-size:180% 180%;animation:bgmove 18s ease-in-out infinite alternate}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100vw}
+.progress-widget,#progressExtra{max-width:100%;overflow:hidden}
+.kcal-row,.weight-box,.metric-switch,.week-strip,.act-bars{max-width:100%}
+.kcal-row button,.weight-box button{white-space:nowrap}
+.act-bar{min-width:0}
