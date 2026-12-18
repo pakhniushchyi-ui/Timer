@@ -179,3 +179,33 @@ $('programList').addEventListener('click',(event)=>{ const button=event.target.c
 $('workoutList').addEventListener('click',(event)=>{ const button=event.target.closest('button[data-action]'); if(!button) return; const {action,id}=button.dataset; if(action==='play') startWorkout(id); if(action==='edit') editWorkout(id); if(action==='delete') deleteWorkout(id); });
 $('closeFinish').addEventListener('click',exitTimer); $('playPersonal').addEventListener('click',startPersonal); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('plusTen').addEventListener('click',addTenSeconds); $('stop').addEventListener('click',stopWorkout); $('exitTimer').addEventListener('click',exitTimer); restore();
 
+
+const strengthPrograms=[
+{id:'A',name:'Силовая A — грудь и плечи',exercises:[
+['Отжимания от пола',45,'Ладони чуть шире плеч, тело ровное. Опускайся к полу и выталкивай себя вверх. 2 подхода по 8–12 повторений, запас 2–3 повтора.'],
+['Жим гантелей лёжа',50,'Ляг на спину, колени согнуты. Лёгкие гантели над грудью, опускай локти в стороны и выжимай вверх. 2×8–12.'],
+['Жим гантелей вверх сидя',45,'Сядь устойчиво, гантели у плеч. Выжимай вверх без прогиба поясницы. 2×8–10.'],
+['Подъёмы гантелей в стороны',40,'Очень лёгкие гантели, локти слегка согнуты. Поднимай руки до уровня плеч без раскачки. 2×10–15.'],
+['Сгибания на бицепс',45,'Локти у корпуса, поднимай гантели к плечам и медленно опускай. 2×8–12.'],
+['Приседания с гантелью',50,'Гантель у груди, стопы на ширине плеч. Таз назад, присядь до комфорта и встань. 2×8–12.'],
+['Планка',40,'Предплечья в пол, тело ровное, живот напряжён. 2 подхода, дыши спокойно.']]},
+{id:'B',name:'Силовая B — спина и тяги',exercises:[
+['Тяга гантели одной рукой с опорой',55,'Одна рука и колено на устойчивой опоре, спина ровная. Тяни локоть назад вдоль корпуса. 2×8–12 на сторону.'],
+['Тяга гантелей в наклоне',50,'Наклон с ровной спиной, лёгкие гантели. Тяни локти назад, своди лопатки. 2×8–12. Если поясница устаёт — пропусти.'],
+['Вис на турнике',30,'Возьмись за турник, виси спокойно, плечи не проваливай. 2 подхода.'],
+['Сгибания молотком',45,'Ладони друг к другу, локти у корпуса. 2×8–12.'],
+['Ягодичный мост с гантелью',50,'Ляг на спину, гантель на тазу, стопы на полу. Поднимай таз за счёт ягодиц. 2×10–12.'],
+['Подъёмы на носки',45,'Держись за опору, поднимись на носки, задержись и медленно опустись. 2×12–15.'],
+['Мёртвый жук',50,'Ляг на спину, руки вверх, ноги согнуты. Опускай противоположные руку и ногу, поясница на полу. 2×8 на сторону.']]},
+{id:'C',name:'Силовая C — плечи и руки',exercises:[
+['Подъёмы гантелей перед собой',40,'Лёгкие гантели перед бёдрами, поднимай до уровня плеч без раскачки. 2×10–12.'],
+['Подъёмы в стороны',40,'Очень лёгкие гантели, руки через стороны до плеч. 2×10–15.'],
+['Разгибания на трицепс в наклоне',50,'Локоть у корпуса, разгибай предплечье назад. 2×10–12 на руку.'],
+['Сгибания на бицепс',45,'Локти у корпуса, без раскачки. 2×8–12.'],
+['Отжимания от опоры',45,'Руки на устойчивой поверхности, тело ровное. 2×10–15.'],
+['Приседания',50,'Стопы на ширине плеч, таз назад, колени по носкам. 2×10–15.'],
+['Боковая планка',50,'Локоть под плечом, таз поднят, корпус ровный. Половина времени — вторая сторона. 2 подхода.']]}];
+function strengthLevel(id){return Number(localStorage.getItem('strengthLevel'+id)||1)}
+function renderStrength(){ $('strengthList').innerHTML=strengthPrograms.map((p)=>`<section class="personal"><p class="eyebrow">СИЛОВАЯ · УРОВЕНЬ ${strengthLevel(p.id)} ИЗ 5</p><h2>${p.name}</h2><p class="card-info">${p.exercises.length} упражнений · 2 подхода · отдых 60–90 сек · запас 2–3 повтора (RIR)</p><div class="program-list">${p.exercises.map((e)=>`<span>${e[0]}</span>`).join('')}</div><button class="play wide-play" data-strength="${p.id}">▶ Начать ${p.id}</button><p class="hint"><button type="button" data-level="${p.id}|-1">Уровень −</button> <button type="button" data-level="${p.id}|1">Уровень +</button> Уровень меняет время работы и отдых; вес подбирай сам по запасу 2–3 повтора.</p></section>`).join(''); }
+$('strengthList')?.addEventListener('click',(e)=>{const lb=e.target.closest('button[data-level]'); if(lb){const [id,d]=lb.dataset.level.split('|'); const v=Math.min(5,Math.max(1,strengthLevel(id)+Number(d))); localStorage.setItem('strengthLevel'+id,v); renderStrength(); return;} const b=e.target.closest('button[data-strength]'); if(!b)return; const p=strengthPrograms.find((x)=>x.id===b.dataset.strength); const lvl=strengthLevel(p.id); programQueue=p.exercises.map(([exercise,work,note])=>({exercise,note,prep:35,work:work+(lvl-1)*5,shortRest:Math.max(45,90-(lvl-1)*10),cycles:1,longRest:60,sets:2,voice:true})); programIndex=0; $('finishPanel').classList.add('hidden'); document.querySelector('.timer-actions').classList.remove('hidden'); timer={id:'strength',settings:structuredClone(programQueue[0]),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false}; ensureAudio(); show('timerView'); requestWakeLock(); enter('prep',timer.settings.prep,prepCue(`Начинаем: ${p.name}. Уровень ${lvl}. Подготовка`)); timer.interval=setInterval(tick,200); updateTimer(); });
+renderStrength();
