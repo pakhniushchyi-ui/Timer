@@ -363,3 +363,12 @@ body{background:linear-gradient(160deg,#06121f,#0a2a26 45%,#10233a);background-s
 .metric-switch{display:flex;gap:8px;margin:10px 0}
 .metric-switch button{flex:1;min-height:44px}
 @media (prefers-reduced-motion:reduce){body,.progress-widget{animation:none}}
+
+.progress-widget{position:relative;overflow:hidden}
+.progress-widget::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 20% 30%,rgba(140,220,255,.25),transparent 18%),radial-gradient(circle at 80% 20%,rgba(255,190,110,.22),transparent 16%),radial-gradient(circle at 60% 85%,rgba(90,255,200,.16),transparent 20%);animation:drift 14s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(3%,3%) scale(1.08)}}
+.progress-widget>*{position:relative;z-index:1}
+.progress-widget h2,.progress-widget h3{margin:8px 0}
+.act-bars{height:56px}
+.kcal-row{display:flex;gap:8px;margin:10px 0}.kcal-row input{flex:1;min-width:0}
+@media (prefers-reduced-motion:reduce){.progress-widget::before{animation:none}}

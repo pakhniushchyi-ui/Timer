@@ -322,7 +322,16 @@ function renderProgressModule(){
   <div class="metric-switch"><button type="button" data-metric="weight">Вес</button><button type="button" data-metric="activity">Активность</button></div>
   <div id="metricChart">${line}</div><div class="week-strip">${strip}</div>
   <h3>Активность по неделям</h3><div class="act-bars">${bars}</div>
+  <h3>Питание сегодня</h3><div class="kcal-row"><input id="kcalInput" type="number" inputmode="numeric" placeholder="Съедено, ккал"><button type="button" id="saveKcal">Записать</button></div><p class="card-info" id="kcalSummary"></p>
   <h3>Последние тренировки</h3>${recent}`;
+  const renderKcal=()=>{const log=JSON.parse(localStorage.getItem('kcalLog')||'[]');const today=new Date().toISOString().slice(0,10);
+   const day=log.filter(x=>x.date===today).reduce((a,x)=>a+x.kcal,0);
+   const week=log.filter(x=>(Date.now()-new Date(x.date))/864e5<7).reduce((a,x)=>a+x.kcal,0);
+   const el=document.getElementById('kcalSummary');if(el)el.textContent=`Сегодня: ${day} ккал · за 7 дней: ${week} ккал · среднее ${Math.round(week/7)} ккал/день`;};
+  renderKcal();
+  document.getElementById('saveKcal')?.addEventListener('click',()=>{const v=Number(document.getElementById('kcalInput').value);if(!(v>0))return;
+   const log=JSON.parse(localStorage.getItem('kcalLog')||'[]');log.push({date:new Date().toISOString().slice(0,10),kcal:v});
+   localStorage.setItem('kcalLog',JSON.stringify(log));document.getElementById('kcalInput').value='';renderKcal();});
   extra.querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{
     const day=entries.filter(e=>e.date===b.dataset.cal);
     document.getElementById('calDetail').innerHTML=day.length?day.map(e=>`<p><strong>${escapeHtml(e.name)}</strong><br>${e.exercises.map(escapeHtml).join(' · ')}</p>`).join(''):'<p>В этот день тренировок не было.</p>';
