@@ -289,7 +289,7 @@ renderMyPrograms();
 
 function renderProgressModule(){
   const host=document.getElementById('progressWidget'); if(!host)return;
-  let extra=document.getElementById('progressExtra');
+  document.querySelectorAll('#progressExtra').forEach((e,i)=>{if(i>0)e.remove();}); let extra=document.getElementById('progressExtra');
   if(!extra){extra=document.createElement('div');extra.id='progressExtra';host.appendChild(extra);}
   const entries=historyEntries(); const dates=new Set(historyDates());
   const weights=JSON.parse(localStorage.getItem('weightLog')||'[]');

@@ -384,3 +384,10 @@ body{background:linear-gradient(160deg,#06121f,#0a2a26 45%,#10233a);background-s
 .weight-box input{flex:1;min-width:0;margin:0!important}
 .weight-box button{flex:0 0 auto}
 .progress-widget{min-height:0!important;height:auto!important}
+
+.ring{animation:ringspin 9s linear infinite}
+.ring b{animation:ringspin 9s linear infinite reverse}
+@keyframes ringspin{to{transform:rotate(360deg)}}
+.progress-widget::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#bfe9ff;box-shadow:34px 60px 0 rgba(191,233,255,.7),-50px 130px 0 rgba(255,200,140,.7),70px 190px 0 rgba(160,255,220,.6),-90px 260px 0 rgba(191,233,255,.5);top:24px;right:44px;animation:floaty 7s ease-in-out infinite alternate;pointer-events:none}
+@keyframes floaty{from{transform:translateY(0)}to{transform:translateY(26px)}}
+@media (prefers-reduced-motion:reduce){.ring,.ring b,.progress-widget::after{animation:none}}
