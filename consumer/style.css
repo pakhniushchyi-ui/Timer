@@ -414,3 +414,4 @@ html,body{background:radial-gradient(circle at 10% 15%,rgba(255,170,60,.55),tran
 .app{width:100%!important;max-width:620px;box-sizing:border-box}
 .bottom-nav{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(6px + env(safe-area-inset-bottom,0px))!important;z-index:100}
 body{padding-bottom:96px}
+.bottom-nav{transform:none!important;width:auto!important;margin:0!important}
