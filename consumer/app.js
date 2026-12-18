@@ -311,10 +311,15 @@ function renderProgressModule(){
   if(weights.length>1){const pts=weights.slice(-30);const vals=pts.map(w=>w.kg);const mn=Math.min(...vals),mx=Math.max(...vals),sp=(mx-mn)||1;
     const X=i=>14+i*(292/(pts.length-1)),Y=v=>86-((v-mn)/sp)*68;
     weightChart=`<svg class="weight-chart" viewBox="0 0 320 104" role="img" aria-label="График веса"><polyline points="${pts.map((w,i)=>X(i)+','+Y(w.kg)).join(' ')}" fill="none" stroke="#ffb066" stroke-width="2.5"/>${pts.map((w,i)=>`<circle cx="${X(i)}" cy="${Y(w.kg)}" r="7" fill="#ffb066" data-wpoint="${w.date}|${w.kg}"><title>${w.date}: ${w.kg} кг</title></circle>`).join('')}<text x="14" y="102" fill="currentColor" font-size="10">${pts[0].date}</text><text x="306" y="102" fill="currentColor" font-size="10" text-anchor="end">${pts[pts.length-1].date}</text></svg><div id="weightPoint"></div>`;}
+  const wd2=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
+  const strip=wd2.map((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const key=dt.toISOString().slice(0,10);return `<span class="${dates.has(key)?'done':''}">${d}<br>${dates.has(key)?'✓':'·'}</span>`;}).join('');
+  let line='<p class="card-info">Добавь ещё измерение веса — здесь появится линия прогресса.</p>';
+  if(weights.length>1){const vals=weights.slice(-12).map(w=>w.kg);const mn=Math.min(...vals),mx=Math.max(...vals),sp=(mx-mn)||1;
+    const pts=vals.map((v,i)=>`${10+i*(280/(vals.length-1))},${80-((v-mn)/sp)*65}`).join(' ');
+    line=`<svg class="weight-line" viewBox="0 0 300 90" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ffb066" stroke-width="3"/>${vals.map((v,i)=>`<circle cx="${10+i*(280/(vals.length-1))}" cy="${80-((v-mn)/sp)*65}" r="4" fill="#ffb066"/>`).join('')}</svg>`;}
   extra.innerHTML=`<p class="card-info">Вес: ${lastW?lastW.kg+' кг'+delta:'не записан'} · Последняя тренировка: ${entries[0]?entries[0].date:'—'}</p>
-  <div class="cal-nav"><button type="button" data-calnav="-1" aria-label="Предыдущий месяц">‹</button><h3>${monthName}</h3><button type="button" data-calnav="1" aria-label="Следующий месяц">›</button></div><div class="cal-grid">${wd}${cells}</div><div id="calDetail"></div>
+  <div class="week-strip">${strip}</div>${line}
   <h3>Активность по неделям</h3><div class="act-bars">${bars}</div>
-  <h3>Вес тела</h3>${weightChart}
   <h3>Последние тренировки</h3>${recent}`;
   extra.querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{
     const day=entries.filter(e=>e.date===b.dataset.cal);
