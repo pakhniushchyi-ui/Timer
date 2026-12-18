@@ -310,3 +310,11 @@ body::before{filter:blur(6px) brightness(.72)}
 #myPrograms button{min-height:44px;min-width:44px;padding:8px 12px}
 #myPrograms details{margin:8px 0}
 #myPrograms summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+
+/* v21 mobile fixes */
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.level-selector{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:100%;margin-top:6px}
+.level-selector button{min-width:0;min-height:48px;width:100%}
+.level-selector button.active-level{background:linear-gradient(145deg,#e8cf9a,#c99a5b);color:#2a2118}
+#myPrograms input[type=range]{width:100%;min-height:44px}
+.timer-header p{position:static}
