@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#eef3f0">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="style.css?v=44">
+  <link rel="stylesheet" href="style.css?v=45">
   <title>Мой таймер</title>
 </head>
 <body>
@@ -79,11 +79,11 @@
         <p id="phase" class="phase">Подготовка</p>
         <div class="ring-wrap"><svg class="ring" viewBox="0 0 200 200"><defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#57c8ff"/><stop offset=".55" stop-color="#7a7aff"/><stop offset="1" stop-color="#c86bff"/></linearGradient></defs><circle class="ring-track" cx="100" cy="100" r="88"/><circle id="ringFill" class="ring-fill" cx="100" cy="100" r="88"/></svg><div id="time" class="time">00:10</div></div>
         <p id="status" class="status">Приготовься</p>
-        <p id="instruction" class="instruction"></p>
+        <p id="instruction" class="instruction"></p><img id="exerciseArt" class="exercise-art hidden" alt="">
         <p id="progress" class="progress">Подход 1 из 3 · Повтор 1 из 4</p><p id="nextUp" class="next-up"></p>
         <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
       </div>
-      <div class="timer-actions"><button id="pause" class="secondary">Пауза</button><button id="skip" class="secondary">Пропустить</button><button id="plusTen" class="secondary">+10 сек</button><button id="stop" class="text-button">Стоп</button></div>
+      <div class="timer-actions"><button id="pause" class="secondary">Пауза</button><button id="skip" class="secondary">Пропустить</button><button id="plusTen" class="secondary">+10 сек</button><button id="repeatVoice" class="secondary" type="button">Повторить инструкцию</button><button id="stop" class="text-button">Стоп</button></div>
       <section id="finishPanel" class="finish-panel hidden"><p class="finish-title">Готово 💪</p><p class="finish-text">Тренировка завершена. Отдохни и попей воды.</p>
         <button id="shareResult" class="secondary wide" type="button">Поделиться результатом</button><button id="closeFinish" class="primary wide" type="button">Готово</button>
       </section>
@@ -101,7 +101,7 @@
       <button data-nav="historySection"><span>▦</span>Календарь</button>
     </nav>
   </main>
-  <script src="app.js?v=44"></script>
+  <script src="app.js?v=45"></script>
 </body>
 </html>
 
