@@ -507,3 +507,34 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 @media (prefers-reduced-motion:reduce){.tab-panel,.ring-fg,.dash-bar i{animation:none;transition:none}}
 
 .bottom-nav{display:flex!important}.bottom-nav button{flex:1!important}.dist-row{display:flex;align-items:center;gap:8px}.dist-row span{flex:0 0 110px}.dist-row i{flex:1;height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.dist-row b{display:block;height:100%;background:linear-gradient(90deg,#d4b26a,#7cc7ff);border-radius:99px}.dash-bar{background:none;border:0;color:inherit;cursor:pointer}
+
+/* ===== v55 final architecture ===== */
+.logo img{max-height:46px!important;width:auto!important}
+.logo{text-align:center;margin:2px 0 4px}
+#tabTrain .tab-title{font-size:1.25rem;margin:4px 2px 8px}
+#myPrograms{padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+#myPrograms>.eyebrow,#myPrograms>h2{display:none}
+#myPrograms .workout-card{position:relative;padding:12px 78px 12px 16px!important;margin:0 0 10px!important;border-radius:20px}
+#myPrograms .card-title{font-size:1.12rem;margin:0 0 2px}
+#myPrograms .card-info{margin:0 0 6px;font-size:.82rem}
+#myPrograms .card-actions{position:absolute;right:14px;top:50%;transform:translateY(-50%);margin:0}
+#myPrograms .card-actions .play{width:56px;height:56px;border-radius:50%!important;padding:0!important;font-size:0!important;background:linear-gradient(145deg,#e8cf96,#b98f4e)!important;color:#1a1408!important;box-shadow:0 0 18px rgba(212,178,106,.45)}
+#myPrograms .card-actions .play::after{content:"▶";font-size:1.3rem}
+#myPrograms details summary{cursor:pointer;color:#d4b26a;font-weight:700;padding:4px 0;user-select:none;-webkit-user-select:none}
+#myPrograms .level-selector button{min-width:38px;min-height:38px}
+#programList .workout-card{padding:14px 16px!important;margin:0 0 10px!important}
+.period-row{display:flex;gap:6px;margin:10px 0}
+.period-row button{flex:1;min-height:40px;border-radius:12px;border:1px solid rgba(212,178,106,.35);background:rgba(255,255,255,.06);color:inherit;font-weight:700;user-select:none;-webkit-user-select:none}
+.period-row button.active-level{background:linear-gradient(145deg,rgba(212,178,106,.55),rgba(120,170,255,.3));color:#fff}
+.weight-chart{width:100%;height:auto;display:block}
+.wgrid{stroke:rgba(255,255,255,.12);stroke-width:1}
+.waxis{fill:#aebbd1;font-size:11px}
+.wline{fill:none;stroke:#e8cf96;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(212,178,106,.7))}
+.wfill{fill:rgba(111,183,255,.16)}
+.wpoint{fill:#7cc7ff;stroke:#0a1220;stroke-width:2;cursor:pointer}
+.weight-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.weight-add .primary{grid-column:1/-1;min-height:48px}
+.weight-add input{min-height:46px}
+.wmini{margin-left:8px;border:0;border-radius:8px;padding:5px 9px;background:rgba(255,255,255,.1);color:inherit;user-select:none;-webkit-user-select:none}
+.constructor-card h3{margin:0 0 6px}
+@media (prefers-reduced-motion:reduce){.tab-panel{animation:none}}

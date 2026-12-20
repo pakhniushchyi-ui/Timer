@@ -497,3 +497,74 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
  }
  show(panels[localStorage.getItem('timerTab')]?(localStorage.getItem('timerTab')):'tabHome');
 })();
+
+/* ===== v55 final architecture: Тренировки + Данные ===== */
+(function(){
+ const train=document.getElementById('tabTrain'), data=document.getElementById('tabHome');
+ if(!train||!data) return;
+ const nav=document.querySelector('.bottom-nav');
+ nav.innerHTML='<button data-tab="tabTrain" class="active"><span>🏋</span>Тренировки</button><button data-tab="tabHome"><span>▦</span>Данные</button>';
+ const panels={tabTrain:train,tabHome:data};
+ function show(id){Object.entries(panels).forEach(([k,p])=>p.classList.toggle('hidden',k!==id));
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id)); window.scrollTo({top:0});}
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+ // Remove stats/templates/rings from UI (data kept)
+ ['dashboard','progressWidget','historySection','ideasSection','howItWorks','progStats'].forEach(id=>{const e=document.getElementById(id); if(e)e.style.display='none';});
+ const tt=train.querySelector('.tab-title'); if(tt)tt.textContent='Мои тренировки';
+ // Custom workouts below main programmes
+ const pl=document.getElementById('programList'); if(pl)train.appendChild(pl);
+ // Data tab: weight chart + history + constructor
+ const wsec=document.createElement('section'); wsec.className='personal weight-section'; data.prepend(wsec);
+ const ccard=document.createElement('section'); ccard.className='personal constructor-card';
+ ccard.innerHTML='<h3>Создать свою тренировку</h3><p class="card-info">Собери программу из своих упражнений: подходы, повторы, вес и отдых.</p><button class="primary wide" id="createOwn" type="button">+ Создать тренировку</button>';
+ wsec.after(ccard);
+ ['workoutsSection','exercisesSection','workoutList','settingsSection'].forEach(id=>{const e=document.getElementById(id); if(e)data.appendChild(e);});
+ const ws=document.getElementById('workoutsSection'); if(ws)ws.style.display='none';
+ document.getElementById('createOwn').onclick=()=>document.getElementById('addProgram')?.click();
+ let period='all';
+ const fmt=d=>new Date(d+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
+ const getW=()=>{try{return JSON.parse(localStorage.getItem('weightLog')||'[]').slice().sort((a,b)=>a.date<b.date?-1:1)}catch(_){return[]}};
+ const setW=w=>localStorage.setItem('weightLog',JSON.stringify(w));
+ function chart(w){
+  if(!w.length)return '<p class="card-info">Пока нет измерений. Запиши первое значение ниже.</p>';
+  const W=340,H=190,P=34; const vals=w.map(x=>x.kg);
+  let min=Math.min(...vals),max=Math.max(...vals); if(min===max){min-=1;max+=1;} const pad=(max-min)*.15; min-=pad;max+=pad;
+  const t0=new Date(w[0].date).getTime(),t1=new Date(w[w.length-1].date).getTime(),span=Math.max(1,t1-t0);
+  const X=d=>P+(new Date(d).getTime()-t0)/span*(W-P-10), Y=v=>14+(max-v)/(max-min)*(H-48);
+  const pts=w.map(x=>`${X(x.date)},${Y(x.kg)}`).join(' ');
+  const grid=[0,.5,1].map(f=>{const v=min+(max-min)*f,y=Y(v);return `<line x1="${P}" y1="${y}" x2="${W-10}" y2="${y}" class="wgrid"/><text x="2" y="${y+4}" class="waxis">${v.toFixed(0)}</text>`}).join('');
+  return `<svg class="weight-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="График веса">
+   ${grid}
+   ${w.length>1?`<polygon points="${P},${H-34} ${pts} ${W-10},${H-34}" class="wfill"/><polyline points="${pts}" class="wline"/>`:''}
+   ${w.map((x,i)=>`<circle class="wpoint" data-wi="${i}" cx="${X(x.date)}" cy="${Y(x.kg)}" r="7"><title>${fmt(x.date)} — ${x.kg} кг</title></circle>`).join('')}
+   <text x="${P}" y="${H-10}" class="waxis">${fmt(w[0].date)}</text>
+   <text x="${W-10}" y="${H-10}" text-anchor="end" class="waxis">${fmt(w[w.length-1].date)}</text></svg>
+   ${w.length===1?'<p class="card-info">Добавь следующее измерение, чтобы увидеть динамику.</p>':''}<p class="card-info" id="wPointInfo"></p>`;
+ }
+ function renderWeight(){
+  const all=getW(); const days={'1m':30,'3m':90,'6m':180,'1y':365}[period];
+  const w=days?all.filter(x=>(Date.now()-new Date(x.date))/864e5<=days):all;
+  const last=all[all.length-1],prev=all[all.length-2];
+  const delta=last&&prev?((last.kg-prev.kg)>=0?'+':'')+(last.kg-prev.kg).toFixed(1)+' кг':'';
+  wsec.innerHTML=`<p class="eyebrow">ДАННЫЕ</p><h2>Вес</h2>
+   ${last?`<p class="big-num">${last.kg} <small>кг</small></p><p class="card-info">${fmt(last.date)}${delta?' · изменение '+delta:''}</p>`:'<p class="card-info">Запиши первое измерение веса.</p>'}
+   <div class="period-row">${[['1m','1 мес'],['3m','3 мес'],['6m','6 мес'],['1y','1 год'],['all','Всё']].map(([v,l])=>`<button type="button" data-period="${v}" class="${period===v?'active-level':''}">${l}</button>`).join('')}</div>
+   ${chart(w)}
+   <div class="weight-add"><input id="wKg" type="number" step="0.1" min="30" max="300" inputmode="decimal" placeholder="Вес, кг">
+   <input id="wDate" type="date" value="${new Date().toISOString().slice(0,10)}">
+   <button class="primary" id="wAdd" type="button">+ Записать вес</button></div>
+   <div class="weight-history">${all.slice().reverse().map((x,i)=>{const idx=all.length-1-i;const p=all[idx-1];const d=p?((x.kg-p.kg)>=0?'+':'')+(x.kg-p.kg).toFixed(1)+' кг':'первое измерение';
+    return `<p class="recent-row"><strong>${fmt(x.date)}</strong> · ${x.kg} кг · ${d}
+    <button type="button" class="wmini" data-wedit="${idx}">Изм.</button><button type="button" class="wmini" data-wdel="${idx}">Удалить</button></p>`}).join('')}</div>`;
+  wsec.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;renderWeight();});
+  wsec.querySelectorAll('.wpoint').forEach(c=>c.onclick=()=>{const x=w[Number(c.dataset.wi)];const i=document.getElementById('wPointInfo');if(i)i.textContent=`${fmt(x.date)} — ${x.kg} кг`;});
+  document.getElementById('wAdd').onclick=()=>{const kg=Number(document.getElementById('wKg').value);const date=document.getElementById('wDate').value;
+   if(!(kg>0)||!date)return alert('Укажи вес и дату.'); const a=getW();a.push({date,kg});setW(a);renderWeight();};
+  wsec.querySelectorAll('[data-wdel]').forEach(b=>b.onclick=()=>{if(!confirm('Удалить это измерение?'))return;const a=getW();a.splice(Number(b.dataset.wdel),1);setW(a);renderWeight();});
+  wsec.querySelectorAll('[data-wedit]').forEach(b=>b.onclick=()=>{const a=getW();const x=a[Number(b.dataset.wedit)];
+   const kg=prompt('Вес, кг',x.kg); if(kg===null)return; const date=prompt('Дата (ГГГГ-ММ-ДД)',x.date); if(date===null)return;
+   if(Number(kg)>0&&/^\d{4}-\d{2}-\d{2}$/.test(date)){a[Number(b.dataset.wedit)]={date,kg:Number(kg)};setW(a);renderWeight();}});
+ }
+ renderWeight();
+ show('tabTrain'); // always open on Тренировки
+})();
