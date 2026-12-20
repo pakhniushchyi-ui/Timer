@@ -467,3 +467,41 @@ button,.chip,summary{-webkit-user-select:none;user-select:none;-webkit-touch-cal
 .finish-panel{margin:auto 0;text-align:center}
 .finish-panel .finish-title{font-size:1.6rem;font-weight:800}
 .exercise-settings .exercise-art{max-width:100%;height:auto;object-fit:contain;border-radius:14px}
+
+/* ===== v53 dashboard + bottom navigation ===== */
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+.bottom-nav{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;transform:none!important;width:100%!important;margin:0!important;z-index:200;background:rgba(10,18,32,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid rgba(212,178,106,.28);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;box-sizing:border-box}
+.bottom-nav button{flex:1;min-height:52px;border:0;border-radius:16px;background:transparent;color:#aebbd1;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.bottom-nav button span{font-size:1.15rem;line-height:1}
+.bottom-nav button.active{background:linear-gradient(145deg,rgba(212,178,106,.38),rgba(120,170,255,.22));color:#fff;box-shadow:0 0 18px rgba(212,178,106,.25)}
+body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden)) .bottom-nav,body:has(#programEditorView:not(.hidden)) .bottom-nav,body:has(#ideaView:not(.hidden)) .bottom-nav{display:none!important}
+.tab-panel{animation:tabin .35s ease}
+@keyframes tabin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tab-title{font-size:1.5rem;margin:14px 2px 12px}
+.dash-head{display:flex;justify-content:space-between;align-items:end;margin:6px 2px 12px}
+.dash-head h2{margin:2px 0 0;font-size:1.6rem}
+.dash-date{color:#aebbd1;text-transform:capitalize;margin:0;font-size:.85rem;text-align:right}
+.dash-hero{padding:18px 10px}
+.rings{display:flex;justify-content:space-around;gap:6px}
+.ring-box{position:relative;width:104px;text-align:center}
+.ring-box svg{width:88px;height:88px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:rgba(255,255,255,.12);stroke-width:8}
+.ring-fg{fill:none;stroke:#d4b26a;stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s ease;filter:drop-shadow(0 0 6px rgba(212,178,106,.6))}
+.ring-box:nth-child(2) .ring-fg{stroke:#6fb7ff}
+.ring-box:nth-child(3) .ring-fg{stroke:#7fe0c3}
+.ring-val{position:absolute;top:26px;left:0;right:0;font-size:1.35rem;font-weight:800}
+.ring-label{font-weight:700;margin-top:2px}
+.ring-sub{color:#aebbd1;font-size:.72rem}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.bento-card{margin:0!important;padding:16px}
+.bento-card:first-child{grid-column:1/-1}
+.bento-card h3{margin:0 0 10px;font-size:1rem}
+.big-num{font-size:2rem;font-weight:800;margin:4px 0}
+.big-num small{font-size:.9rem;color:#aebbd1}
+.big-num.small{font-size:1.4rem}
+.dash-bars{display:flex;align-items:end;gap:8px;height:64px}
+.dash-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.dash-bar i{display:block;width:100%;max-width:26px;border-radius:8px;background:rgba(255,255,255,.14);transition:height .8s ease}
+.dash-bar i.on{background:linear-gradient(180deg,#6fb7ff,#d4b26a);box-shadow:0 0 12px rgba(111,183,255,.45)}
+.dash-bar span{font-size:.65rem;color:#aebbd1}
+@media (prefers-reduced-motion:reduce){.tab-panel,.ring-fg,.dash-bar i{animation:none;transition:none}}
