@@ -138,7 +138,7 @@ function renderTemplates(){ $('templateList').innerHTML=templates.map((t,i)=>`<a
 function historyDates(){ return JSON.parse(localStorage.getItem('workoutHistory')||'[]'); }
 function renderHistory(){ const dates=new Set(historyDates()); const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']; const now=new Date(); const monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7)); let done=0; $('weekDots').innerHTML=days.map((d,i)=>{ const date=new Date(monday); date.setDate(monday.getDate()+i); const key=date.toISOString().slice(0,10); const hit=dates.has(key); if(hit)done++; return `<button type="button" class="week-day${hit?' done':''}${key===now.toISOString().slice(0,10)?' today':''}" data-day="${key}"><span>${d}</span><small>${date.getDate()}</small><i>${hit?'✓':'·'}</i></button>`; }).join(''); let streak=0; const cursor=new Date(); while(dates.has(cursor.toISOString().slice(0,10))){streak++;cursor.setDate(cursor.getDate()-1);} $('historyText').textContent=done?`На этой неделе тренировок: ${done}${streak>1?` · серия ${streak} дн.`:''}. Так держать!`:'Пока пусто. Первая тренировка — сегодня?'; }
 function historyEntries(){ return JSON.parse(localStorage.getItem('workoutEntries')||'[]'); }
-function recordHistory(){ const dates=historyDates(); const key=new Date().toISOString().slice(0,10); if(!dates.includes(key)){dates.push(key);localStorage.setItem('workoutHistory',JSON.stringify(dates));} const entries=historyEntries(); entries.unshift({date:key,name:currentProgramName,exercises:programQueue.map((e)=>e.exercise)}); localStorage.setItem('workoutEntries',JSON.stringify(entries.slice(0,100))); renderHistory(); }
+function recordHistory(){ const dates=historyDates(); const key=new Date().toISOString().slice(0,10); if(!dates.includes(key)){dates.push(key);localStorage.setItem('workoutHistory',JSON.stringify(dates));} const entries=historyEntries(); entries.unshift({date:key,name:currentProgramName,minutes:workoutStartedAt?Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)):null,exercises:programQueue.map((e)=>e.exercise)}); localStorage.setItem('workoutEntries',JSON.stringify(entries.slice(0,100))); renderHistory(); }
 function showHistoryDay(key){ const entries=historyEntries().filter((e)=>e.date===key); $('historyDetail').innerHTML=entries.length?entries.map((e)=>`<p><strong>${escapeHtml(e.name)}</strong><br>${e.exercises.map(escapeHtml).join(' · ')}</p>`).join(''):'<p>В этот день тренировок не было.</p>'; }
 function startQueue(list,name){ programQueue=structuredClone(list); programIndex=0; currentProgramName=name; workoutStartedAt=Date.now(); $('finishPanel').classList.add('hidden'); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.remove('hidden')); timer={id:'program',settings:structuredClone(programQueue[0]),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false}; ensureAudio(); show('timerView'); requestWakeLock(); if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue(`Начинаем: ${name}. Подготовка`)); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start'); timer.interval=setInterval(tick,200); updateTimer(); }
 async function shareResult(){ const minutes=Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)); const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1920; const c=canvas.getContext('2d'); const g=c.createLinearGradient(0,0,1080,1920); g.addColorStop(0,'#0a1430'); g.addColorStop(.55,'#16264d'); g.addColorStop(1,'#3a2b3f'); c.fillStyle=g; c.fillRect(0,0,1080,1920); c.fillStyle='rgba(255,190,120,.5)'; for(let i=0;i<70;i++){c.beginPath();c.arc(Math.random()*1080,Math.random()*1920,3+Math.random()*16,0,7);c.fill();} c.fillStyle='#fff'; c.textAlign='center'; c.font='800 58px system-ui'; c.fillText('Timer 🎅',540,300); c.font='700 72px system-ui'; c.fillText('ТРЕНИРОВКА',540,620); c.fillText('ВЫПОЛНЕНА',540,710); c.font='600 60px system-ui'; c.fillText(currentProgramName,540,880); c.font='500 52px system-ui'; c.fillText(`${minutes} мин · ${programQueue.length} упражнений`,540,1010); c.font='500 44px system-ui'; c.fillText(new Date().toLocaleDateString('ru-RU'),540,1140); c.font='700 54px system-ui'; c.fillText('Отличная работа!',540,1420); const blob=await new Promise((r)=>canvas.toBlob(r,'image/png')); const file=new File([blob],'timer-result.png',{type:'image/png'}); if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file],title:'Моя тренировка'}); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='timer-result.png'; a.click(); } }
@@ -405,15 +405,7 @@ function renderProgressModule(){
   <div class="metric-switch"><button type="button" data-metric="weight">Вес</button><button type="button" data-metric="activity">Активность</button></div>
   <div id="metricChart">${line}</div><div class="week-strip">${strip}</div>
   <h3>Активность по неделям</h3><div class="act-bars">${bars}</div>
-  <h3>Питание сегодня</h3><div class="kcal-row"><input id="kcalInput" type="number" inputmode="numeric" placeholder="Съедено, ккал"><button type="button" id="saveKcal">Записать</button></div><p class="card-info" id="kcalSummary"></p>`;
-  const renderKcal=()=>{const log=JSON.parse(localStorage.getItem('kcalLog')||'[]');const today=new Date().toISOString().slice(0,10);
-   const day=log.filter(x=>x.date===today).reduce((a,x)=>a+x.kcal,0);
-   const week=log.filter(x=>(Date.now()-new Date(x.date))/864e5<7).reduce((a,x)=>a+x.kcal,0);
-   const el=document.getElementById('kcalSummary');if(el)el.textContent=`Сегодня: ${day} ккал · за 7 дней: ${week} ккал · среднее ${Math.round(week/7)} ккал/день`;};
-  renderKcal();
-  document.getElementById('saveKcal')?.addEventListener('click',()=>{const v=Number(document.getElementById('kcalInput').value);if(!(v>0))return;
-   const log=JSON.parse(localStorage.getItem('kcalLog')||'[]');log.push({date:new Date().toISOString().slice(0,10),kcal:v});
-   localStorage.setItem('kcalLog',JSON.stringify(log));document.getElementById('kcalInput').value='';renderKcal();});
+`;
   extra.querySelectorAll('[data-cal]').forEach(b=>b.addEventListener('click',()=>{
     const day=entries.filter(e=>e.date===b.dataset.cal);
     document.getElementById('calDetail').innerHTML=day.length?day.map(e=>`<p><strong>${escapeHtml(e.name)}</strong><br>${e.exercises.map(escapeHtml).join(' · ')}</p>`).join(''):'<p>В этот день тренировок не было.</p>';
@@ -442,7 +434,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
 (function(){
  const lib=document.getElementById('libraryView'); if(!lib) return;
  const mk=(id,cls)=>{const d=document.createElement('div');d.id=id;d.className=cls;return d;};
- const home=mk('tabHome','tab-panel'), train=mk('tabTrain','tab-panel hidden'), prog=mk('tabProg','tab-panel hidden');
+ const home=mk('tabHome','tab-panel'), train=mk('tabTrain','tab-panel hidden'), prog=home;
  const logo=lib.querySelector('.logo');
  const dash=mk('dashboard','dashboard');
  home.appendChild(dash);
@@ -452,16 +444,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
  move(train,'myPrograms'); move(train,'workoutsSection'); move(train,'programList');
  move(train,'ideasSection'); move(train,'exercisesSection'); move(train,'workoutList');
  // Progress: existing progress widget + history/calendar + stats
- const ph=document.createElement('h2'); ph.className='tab-title'; ph.textContent='Прогресс'; prog.appendChild(ph);
  move(prog,'progressWidget'); move(prog,'historySection');
  const stats=mk('progStats','personal'); prog.appendChild(stats);
  const how=document.getElementById('howItWorks'); if(how) home.appendChild(how);
- lib.appendChild(home); lib.appendChild(train); lib.appendChild(prog);
+ lib.appendChild(home); lib.appendChild(train);
  const settings=document.getElementById('settingsSection'); if(settings) prog.appendChild(settings);
  // Bottom navigation: 3 sections
  const nav=document.querySelector('.bottom-nav');
- nav.innerHTML='<button data-tab="tabHome" class="active"><span>⌂</span>Главная</button><button data-tab="tabTrain"><span>🏋</span>Тренировки</button><button data-tab="tabProg"><span>▦</span>Прогресс</button>';
- const panels={tabHome:home,tabTrain:train,tabProg:prog};
+ nav.innerHTML='<button data-tab="tabHome" class="active"><span>⌂</span>Главная</button><button data-tab="tabTrain"><span>🏋</span>Тренировки</button>';
+ const panels={tabHome:home,tabTrain:train};
  function show(id){Object.entries(panels).forEach(([k,p])=>p.classList.toggle('hidden',k!==id));
    nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
    localStorage.setItem('timerTab',id); window.scrollTo({top:0}); renderDash();}
@@ -476,32 +467,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
   const todayN=e.filter(x=>x.date===today()).length;
   const lastW=w[w.length-1], prevW=w[w.length-2];
   const delta=lastW&&prevW?((lastW.kg-prevW.kg)>=0?'+':'')+(lastW.kg-prevW.kg).toFixed(1)+' кг':'';
-  const kcalToday=k.filter(x=>x.date===today()).reduce((s,x)=>s+(+x.kcal||0),0);
   const ring=(val,max,label,sub)=>{const p=Math.min(1,max?val/max:0);const c=2*Math.PI*34;
    return `<div class="ring-box"><svg viewBox="0 0 84 84"><circle class="ring-bg" cx="42" cy="42" r="34"/><circle class="ring-fg" cx="42" cy="42" r="34" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><div class="ring-val">${val}</div><div class="ring-label">${label}</div><div class="ring-sub">${sub}</div></div>`;};
   let bars=''; for(let d=6;d>=0;d--){const dt=new Date(now-d*864e5).toISOString().slice(0,10);
    const n=e.filter(x=>x.date===dt).length; const day='ВС ПН ВТ СР ЧТ ПТ СБ'.split(' ')[new Date(dt).getDay()];
-   bars+=`<div class="dash-bar"><i style="height:${8+n*26}px" class="${n?'on':''}"></i><span>${day}</span></div>`;}
+   bars+=`<button type="button" class="dash-bar" data-day="${dt}"><i style="height:${8+n*26}px" class="${n?'on':''}"></i><span>${day}</span></button>`;}
   const nextName=week>=3?'Моя поясница':(e[0]&&/Альфа/.test(e[0].name)?'Бета':(e[0]&&/Бета/.test(e[0].name)?'Гамма':'Альфа'));
   dash.innerHTML=`
    <div class="dash-head"><div><p class="eyebrow">TIMER</p><h2>Мой день</h2></div><p class="dash-date">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p></div>
    <section class="personal dash-hero"><div class="rings">
-     ${ring(todayN,1,'сегодня','тренировок')}
+     ${ring(e.filter(x=>(now-new Date(x.date))/864e5<7).reduce((s,x)=>s+(x.minutes||0),0),180,'минут','за неделю')}
      ${ring(week,3,'неделя','цель 3 силовых')}
      ${ring(lastW?lastW.kg:'—',100,'вес, кг',delta||'нет данных')}
    </div></section>
    <div class="bento">
     <section class="personal bento-card"><h3>Активность недели</h3><div class="dash-bars">${bars}</div>
       <p class="card-info">${week?week+' трен. за 7 дней':'Первая тренировка ещё впереди'}</p></section>
-    <section class="personal bento-card"><h3>Вес</h3>${lastW?`<p class="big-num">${lastW.kg} <small>кг</small></p><p class="card-info">${delta?'Изменение: '+delta:'Первое измерение'}</p>`:'<p class="card-info">Пока нет записей веса. Добавь в разделе «Прогресс».</p>'}</section>
-    <section class="personal bento-card"><h3>Питание сегодня</h3><p class="big-num">${kcalToday||'—'} <small>ккал</small></p><p class="card-info">${kcalToday?'Записано сегодня':'Запиши в разделе «Прогресс»'}</p></section>
+    <section class="personal bento-card"><h3>Вес</h3>${lastW?`<p class="big-num">${lastW.kg} <small>кг</small></p><p class="card-info">${delta?'Изменение: '+delta:'Добавь следующее измерение, чтобы увидеть динамику'}</p>`:'<p class="card-info">Пока нет записей веса. Добавь в разделе «Прогресс».</p>'}</section>
+    <section class="personal bento-card"><h3>Программы</h3>${['Моя поясница','Альфа','Бета','Гамма'].map(n=>{const c=e.filter(x=>x.name&&x.name.includes(n)).length;const mx=Math.max(1,...['Моя поясница','Альфа','Бета','Гамма'].map(m=>e.filter(x=>x.name&&x.name.includes(m)).length));return `<p class="dist-row"><span>${n}</span><i><b style="width:${c/mx*100}%"></b></i><strong>${c}</strong></p>`;}).join('')}</section>
+    <section class="personal bento-card"><h3>Последние тренировки</h3>${e.slice(0,5).map(x=>`<p class="recent-row"><strong>${x.name||'Тренировка'}</strong> · ${x.date}${x.minutes?' · '+x.minutes+' мин':''}</p>`).join('')||'<p class="card-info">Первая тренировка ещё впереди</p>'}</section>
     <section class="personal bento-card next-card"><h3>Следующая тренировка</h3><p class="big-num small">${nextName}</p>
       <button class="primary wide" id="goTrain" type="button">К тренировкам</button></section>
    </div>`;
   const go=document.getElementById('goTrain'); if(go) go.onclick=()=>show('tabTrain');
+  dash.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const day=e.filter(x=>x.date===b.dataset.day);alert(day.length?day.map(x=>x.name).join('\n'):'В этот день тренировок не было');});
   // Progress stats
   const names=['Моя поясница','Альфа','Бета','Гамма'];
   stats.innerHTML='<h3>Статистика программ</h3>'+(e.length?names.map(n=>`<p class="recent-row"><strong>${n}</strong> · ${e.filter(x=>x.name&&x.name.includes(n)).length} раз</p>`).join('')+`<p class="card-info">Всего завершено: ${e.length}</p>`:'<p class="card-info">Здесь появится твоя история активности.</p>');
  }
- show(localStorage.getItem('timerTab')||'tabHome');
+ show(panels[localStorage.getItem('timerTab')]?(localStorage.getItem('timerTab')):'tabHome');
 })();

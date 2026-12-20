@@ -505,3 +505,5 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 .dash-bar i.on{background:linear-gradient(180deg,#6fb7ff,#d4b26a);box-shadow:0 0 12px rgba(111,183,255,.45)}
 .dash-bar span{font-size:.65rem;color:#aebbd1}
 @media (prefers-reduced-motion:reduce){.tab-panel,.ring-fg,.dash-bar i{animation:none;transition:none}}
+
+.bottom-nav{display:flex!important}.bottom-nav button{flex:1!important}.dist-row{display:flex;align-items:center;gap:8px}.dist-row span{flex:0 0 110px}.dist-row i{flex:1;height:8px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}.dist-row b{display:block;height:100%;background:linear-gradient(90deg,#d4b26a,#7cc7ff);border-radius:99px}.dash-bar{background:none;border:0;color:inherit;cursor:pointer}
