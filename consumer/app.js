@@ -9,11 +9,11 @@ let audioContext = null;
 const personalProgram = [
   { exercise:'Птица-собака', note:'Встань на четвереньки. Противоположные рука и нога вперёд и назад, задержка 10 секунд. Всего 6 раз на каждую сторону.', restCue:'Меняем сторону', prep:30, work:10, shortRest:3, cycles:12, longRest:0, sets:1, voice:true },
   { exercise:'Касания пяток лёжа', note:'Ляг на спину, колени согнуты. Голову, лопатки и грудь чуть приподними. Касайся пяток в ритме сигналов: лево, право, по 15 раз на сторону.', prep:30, work:60, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
-  { exercise:'Мёртвый жук с касанием пяткой', note:'Ляг на спину, ноги согнуты под прямым углом. Голову и лопатки чуть приподними. В ритме сигналов опускай пятку к полу, по 15 раз на сторону. Поясница прижата к полу.', prep:30, work:60, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
+  { exercise:'Мёртвый жук с касанием пяткой', note:'Ляг на спину, ноги согнуты под прямым углом. Голову и лопатки чуть приподними. В ритме сигналов опускай пятку к полу, по 15 раз на сторону. Поясница прижата к полу.', prep:30, work:70, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
   { exercise:'Глубокие приседания с гантелью', note:'Встань и возьми одну гантель 5 килограммов у груди. 10 глубоких приседаний, медленно, без отскока внизу.', prep:40, work:45, shortRest:0, cycles:1, longRest:60, sets:2, voice:true },
   { exercise:'Румынская тяга с гантелями', note:'Возьми две гантели по 5 килограммов. Колени чуть согнуты, таз назад, гантели вдоль ног вниз. 10 повторений.', prep:35, work:45, shortRest:0, cycles:1, longRest:45, sets:2, voice:true },
   { exercise:'Ягодичный мост с подъёмом ноги', note:'Ляг на спину и подними таз. Держи таз наверху, выпрямляй ногу вверх в ритме сигналов, по 8 раз на сторону.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:3 },
-  { exercise:'Подъём ноги лёжа на животе', note:'Ляг на живот, лоб на руках. В ритме сигналов поднимай прямую ногу невысоко, по 15 раз на сторону. Таз прижат к полу.', prep:35, work:48, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:2 },
+  { exercise:'Подъём ноги лёжа на животе', note:'Ляг на живот, лоб на руках. В ритме сигналов поднимай прямую ногу невысоко, по 15 раз на сторону. Таз прижат к полу.', prep:35, work:58, shortRest:0, cycles:1, longRest:40, sets:3, voice:true, rhythm:2 },
   { exercise:'Боковая планка на локте', note:'Ляг на бок с опорой на локоть. Держи 20 секунд, затем смена стороны. Всего 5 раз на каждую сторону.', restCue:'Стоп. Меняем сторону', prep:35, work:20, shortRest:8, cycles:10, longRest:0, sets:1, voice:true },
   { exercise:'Отжимания от пола', note:'Прими упор лёжа. 10 отжиманий, тело одной линией, поясницу не прогибать.', prep:35, work:35, shortRest:0, cycles:1, longRest:45, sets:2, voice:true },
   { exercise:'Планка на локтях', note:'Опора на локти и носки. Держи 45 секунд, тело одной линией, таз не проваливается.', prep:35, work:45, shortRest:0, cycles:1, longRest:45, sets:3, voice:true, cue15:'Держись! Осталось пятнадцать секунд.' }
@@ -26,11 +26,11 @@ const BACK_ID='personal-back-program';
 const backLevels=[
  [[1,5,8,null],[1,6,10,null],[1,6,12,null],[1,6,14,null],[1,6,15,null]],
  [[2,12,48,null],[3,15,60,null],[3,16,64,null],[3,17,68,null],[3,18,72,null]],
- [[2,12,48,null],[3,15,60,null],[3,16,64,null],[3,17,68,null],[3,18,72,null]],
+ [[2,12,58,null],[3,15,70,null],[3,16,74,null],[3,17,78,null],[3,18,82,null]],
  [[2,8,36,0],[2,10,45,5],[2,11,50,5],[2,12,54,5],[2,12,54,6]],
  [[2,8,36,3],[2,10,45,5],[2,11,50,5],[2,12,54,5],[2,12,54,6]],
  [[2,8,48,null],[3,8,48,null],[3,9,54,null],[3,10,60,null],[3,10,60,null]],
- [[2,12,38,null],[3,15,48,null],[3,16,51,null],[3,17,54,null],[3,18,58,null]],
+ [[2,12,48,null],[3,15,58,null],[3,16,61,null],[3,17,64,null],[3,18,68,null]],
  [[1,3,15,null],[1,5,20,null],[1,5,22,null],[1,5,25,null],[1,5,30,null]],
  [[2,6,25,null],[2,10,35,null],[2,11,39,null],[2,12,42,null],[2,12,42,null]],
  [[2,30,30,null],[3,45,45,null],[3,50,50,null],[3,55,55,null],[3,60,60,null]]
@@ -76,11 +76,11 @@ function buildBackQueue(){
   return personalProgram.map((base,i)=>{
     const pr=backParams(i);
     const isExactL2 = pr.lvl===2 && !Object.keys(pr.manual).length;
-    const e={...base,sets:pr.sets,work:pr.work,art:['back-01-bird-dog','back-02-heel-touches','back-03-dead-bug','back-04-goblet-squat','back-05-romanian-deadlift','back-06-glute-bridge','back-07-prone-leg-lift','back-08-side-plank','back-09-push-ups','back-10-elbow-plank'][i]};
+    const e={...base,prep:i>0?60:base.prep,sets:pr.sets,work:pr.work,art:['back-01-bird-dog','back-02-heel-touches','back-03-dead-bug','back-04-goblet-squat','back-05-romanian-deadlift','back-06-glute-bridge','back-07-prone-leg-lift','back-08-side-plank','back-09-push-ups','back-10-elbow-plank'][i]};
     if(i===0||i===7) e.cycles=pr.reps*2;
     e.note=backNote(i,pr);
     e.shortLine=`Уровень ${pr.lvl} • ${i===9?`${pr.sets} × ${pr.work} сек`:backHold[i]?`${pr.reps}/сторона × ${pr.work} сек`:`${pr.sets} × ${pr.reps}${backPerSide[i]?'/сторона':''}`}${pr.kg?` • ${pr.kg} кг${i===4?'/рука':''}`:''}`;
-    if(!isExactL2) e.voiceNote=`${e.note} ${backSummary(i,pr,base)}`;
+    if(!isExactL2) e.voiceNote=`${e.note} ${backSummary(i,pr,{...base,prep:e.prep})}`;
     return e;
   });
 }
@@ -242,8 +242,8 @@ function voice(text, sound='none') {
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
 const restPhrases=['Отдыхаем. Восстанавливаем дыхание','Ещё один подход. Сохраняй технику и контролируй движение','Подготовься к следующему подходу','Отдыхаем. Гантели пока никуда не убегут'];
-let restPhraseQueue=[];
-function nextRestPhrase() { if(!restPhraseQueue.length) restPhraseQueue=[...restPhrases].sort(()=>Math.random()-.5); return restPhraseQueue.pop(); }
+const restPhraseQueues={dumb:[],plain:[]};
+function nextRestPhrase() { const st=timer.settings||{}; const dumb=/гантел/i.test(st.exercise||'')||/гантел/i.test(st.note||''); const key=dumb?'dumb':'plain'; if(!restPhraseQueues[key].length) restPhraseQueues[key]=restPhrases.filter((p)=>dumb||!/гантел/i.test(p)).sort(()=>Math.random()-.5); return restPhraseQueues[key].pop(); }
 const jokes=['Ещё немного. Не договаривайся с гравитацией.','Держимся. Пол уже достаточно близко.','Техника важнее героизма.','Ты сам это упражнение выбрал.','Отдыхай. Это тоже часть тренировки.','Восстанавливаемся. Следующий раунд не убежит.'];
 let lastJokeAt=0;
 function coachSettings(){ return {mode:localStorage.getItem('voiceMode')||'friendly',freq:localStorage.getItem('jokeFreq')||'rare',volume:Number(localStorage.getItem('soundVolume')??80)/100}; }
