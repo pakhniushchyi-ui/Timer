@@ -62,15 +62,12 @@ function backNote(i,pr){
   if(i===9) note=note.replace(/Держи \d+ секунд/,`Держи ${pr.work} секунд`);
   return note;
 }
+function setsWord(n){ return n===1?'подход':(n>=2&&n<=4?'подхода':'подходов'); }
 function backSummary(i,pr,base){
-  const parts=[];
-  if(i===9) parts.push(`${pr.sets} подхода, удерживай положение ${pr.work} секунд`); else if(backHold[i]) parts.push(`${pr.reps} раз на каждую сторону, удерживай положение ${pr.work} секунд`);
-  else parts.push(`${pr.sets} подхода по ${pr.reps} повторений${backPerSide[i]?' на каждую сторону':''}`);
-  if(pr.kg!==null) parts.push(pr.kg>0?(i===4?`две гантели по ${pr.kg} килограммов`:`гантель ${pr.kg} килограммов`):'без веса');
+  if(backHold[i]&&i!==9) return base.shortRest?`На смену стороны — ${base.shortRest} ${base.shortRest===3?'секунды':'секунд'}.`:'';
+  const parts=[`${pr.sets} ${setsWord(pr.sets)}`];
   if(base.longRest) parts.push(`отдых между подходами ${base.longRest} секунд`);
-  if(base.shortRest) parts.push(`смена стороны ${base.shortRest} секунд`);
-  parts.push(`подготовка ${base.prep} секунд`);
-  return 'Сейчас: '+parts.join(', ')+'.';
+  return parts.join(', ')+'.';
 }
 function buildBackQueue(){
   return personalProgram.map((base,i)=>{
@@ -80,7 +77,7 @@ function buildBackQueue(){
     if(i===0||i===7) e.cycles=pr.reps*2;
     e.note=backNote(i,pr);
     e.shortLine=`Уровень ${pr.lvl} • ${i===9?`${pr.sets} × ${pr.work} сек`:backHold[i]?`${pr.reps}/сторона × ${pr.work} сек`:`${pr.sets} × ${pr.reps}${backPerSide[i]?'/сторона':''}`}${pr.kg?` • ${pr.kg} кг${i===4?'/рука':''}`:''}`;
-    if(!isExactL2) e.voiceNote=`${e.note} ${backSummary(i,pr,{...base,prep:e.prep})}`;
+    e.backVoice=true; e.backSummary=backSummary(i,pr,base);
     return e;
   });
 }
@@ -213,14 +210,14 @@ function ensureAudio() {
   const Audio=window.AudioContext || window.webkitAudioContext;
   if(!Audio) return null;
   if(!audioContext) audioContext=new Audio();
-  if(audioContext.state==='suspended') audioContext.resume();
+  if(audioContext.state!=='running') { const p=audioContext.resume(); if(p&&p.catch)p.catch(()=>{}); try{ const b=audioContext.createBuffer(1,1,22050); const src=audioContext.createBufferSource(); src.buffer=b; src.connect(audioContext.destination); src.start(0); }catch(e){} }
   return audioContext;
 }
-function tone(frequency, delay=0, duration=.12, volume=.07) { volume*=coachSettings().volume; if(volume<=0) return;
+function tone(frequency, delay=0, duration=.16, volume=.12) { const v=coachSettings().volume; volume*=Math.max(v,.55); if(v<=0) return;
   const context=ensureAudio(); if(!context) return;
   const start=context.currentTime+delay;
   const oscillator=context.createOscillator(), gain=context.createGain();
-  oscillator.type='sine'; oscillator.frequency.setValueAtTime(frequency,start);
+  oscillator.type='triangle'; oscillator.frequency.setValueAtTime(frequency,start);
   gain.gain.setValueAtTime(.0001,start);
   gain.gain.exponentialRampToValueAtTime(volume,start+.015);
   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
@@ -229,10 +226,10 @@ function tone(frequency, delay=0, duration=.12, volume=.07) { volume*=coachSetti
 }
 function soundCue(kind) {
   if(kind==='countUp') return; // отдельные пипы 3-2-1 звучат в tick()
-  if(kind==='start') tone(1040,0,.2,.18);
-  else if(kind==='stop') tone(520,0,.22,.18);
-  else if(kind==='ready') tone(540,0,.28,.14);
-  else if(kind==='final') { tone(660,0,.16,.16); tone(880,.16,.16,.16); tone(1100,.32,.3,.18); }
+  if(kind==='start') { tone(880,0,.16,.3); tone(1320,.17,.28,.34); }
+  else if(kind==='stop') { tone(660,0,.18,.3); tone(440,.19,.3,.32); }
+  else if(kind==='ready') { tone(740,0,.16,.28); tone(740,.22,.16,.28); }
+  else if(kind==='final') { tone(660,0,.18,.3); tone(880,.18,.18,.3); tone(1320,.36,.36,.34); }
 }
 function voice(text, sound='none') {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
@@ -241,19 +238,19 @@ function voice(text, sound='none') {
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
-const restPhrases=['Отдыхаем. Восстанавливаем дыхание','Ещё один подход. Сохраняй технику и контролируй движение','Подготовься к следующему подходу','Отдыхаем. Гантели пока никуда не убегут'];
+const restPhrases=['Отдыхаем. Восстанавливаем дыхание','Сохраняй технику и контролируй движение','Отдыхаем спокойно','Отдыхаем. Гантели пока никуда не убегут'];
 const restPhraseQueues={dumb:[],plain:[]};
 function nextRestPhrase() { const st=timer.settings||{}; const dumb=/гантел/i.test(st.exercise||'')||/гантел/i.test(st.note||''); const key=dumb?'dumb':'plain'; if(!restPhraseQueues[key].length) restPhraseQueues[key]=restPhrases.filter((p)=>dumb||!/гантел/i.test(p)).sort(()=>Math.random()-.5); return restPhraseQueues[key].pop(); }
 const jokes=['Ещё немного. Не договаривайся с гравитацией.','Держимся. Пол уже достаточно близко.','Техника важнее героизма.','Ты сам это упражнение выбрал.','Отдыхай. Это тоже часть тренировки.','Восстанавливаемся. Следующий раунд не убежит.'];
 let lastJokeAt=0;
 function coachSettings(){ return {mode:localStorage.getItem('voiceMode')||'friendly',freq:localStorage.getItem('jokeFreq')||'rare',volume:Number(localStorage.getItem('soundVolume')??80)/100}; }
-function maybeJoke(){ const c=coachSettings(); if(c.mode==='off'||c.mode==='standard') return; const chance=c.freq==='often'?.6:c.freq==='normal'?.35:.15; if(Math.random()>chance||Date.now()-lastJokeAt<90000) return; lastJokeAt=Date.now(); setTimeout(()=>{if(timer.phase==='long'&&timer.running)voice(jokes[Math.floor(Math.random()*jokes.length)])},2500); }
+function maybeJoke(){ const c=coachSettings(); if(c.mode==='off'||c.mode==='standard') return; const chance=c.freq==='often'?.6:c.freq==='normal'?.35:.15; if(Math.random()>chance||Date.now()-lastJokeAt<90000) return; lastJokeAt=Date.now(); setTimeout(()=>{if(timer.phase==='long'&&timer.running&&timer.remaining>14&&!('speechSynthesis' in window&&speechSynthesis.speaking))voice(jokes[Math.floor(Math.random()*jokes.length)])},7000); }
 const setNames=['Первый','Второй','Третий','Четвёртый','Пятый'];
-function restCueText(set) { return Math.random()<.25 ? 'Отдых' : `${setNames[set-1] || set} подход окончен. ${nextRestPhrase()}`; }
+function restCueText(set) { const total=timer.settings?.sets||set; const left=Math.max(0,total-set); const leftText=left===1?'Остался ещё один подход.':`Осталось ещё ${left} ${setsWord(left)}.`; const rest=timer.settings?.longRest?` Отдых ${timer.settings.longRest} секунд.`:''; return `${setNames[set-1] || set} подход окончен. ${leftText}${rest} ${nextRestPhrase()}.`; }
 const prepPhrases=['Разомнись, попей воды.','Не торопись, прими удобную позу.','Дыши спокойно, сейчас начнём.','Проверь позу и погнали.','Встряхни руки, выдохни.','Соберись, следующее упражнение близко.','Никуда не спешим, всё под контролем.','Удобно устроился? Тогда вперёд.','Пара секунд тишины перед работой.','Готов? Тогда начинаем.'];
 let prepPhraseQueue=[];
 function nextPrepPhrase() { if(!prepPhraseQueue.length) prepPhraseQueue=[...prepPhrases].sort(()=>Math.random()-.5); return prepPhraseQueue.pop(); }
-function prepCue(prefix='Подготовка') { const s=timer.settings; if(s.voiceNote) return s.voiceNote; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''} ${Math.random()<.2 ? '' : nextPrepPhrase()}`; }
+function prepCue(prefix='Подготовка') { const s=timer.settings; if(s.backVoice){ const first=programIndex===0; const head=first?`Начинаем тренировку для спины. Первое упражнение — ${s.exercise}.`:`Следующее упражнение — ${s.exercise}. У тебя минута: отдохни и приготовься.`; return `${head} ${s.note} ${s.backSummary||''}`.trim(); } if(s.voiceNote) return s.voiceNote; return `${prefix}. ${s.exercise}.${s.note ? ' '+s.note : ''} ${Math.random()<.2 ? '' : nextPrepPhrase()}`; }
 function nextPhase() {
   const s=timer.settings;
   if(timer.phase==='prep') return enter('work',s.work,'Старт','start');
@@ -268,10 +265,10 @@ function nextPhase() {
 function tick() {
   timer.remaining=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000));
   if(timer.phase==='work' && timer.duration>30 && !timer.halfway && timer.remaining<=Math.floor(timer.duration/2) && timer.remaining>3){timer.halfway=true;voice('Половина');} if(timer.phase==='work' && timer.settings.cue15 && !timer.cue15Done && timer.remaining<=15 && timer.remaining>3) { timer.cue15Done=true; voice(timer.settings.cue15); }
-  if(timer.phase==='work' && timer.settings.rhythm && timer.remaining>3 && timer.remaining<timer.duration && (timer.duration-timer.remaining)%timer.settings.rhythm===0 && timer.remaining!==timer.lastRhythm) { timer.lastRhythm=timer.remaining; timer.rhythmCount++; tone(timer.rhythmCount%2 ? 780 : 980,0,.07,.08); }
-  if(timer.phase==='work' && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastWorkCountdown) { timer.lastWorkCountdown=timer.remaining; tone({3:920,2:760,1:620}[timer.remaining],0,.14,.17); }
-  if(timer.phase==='long' && !timer.readyWarning && timer.duration>10 && timer.remaining>3 && timer.remaining<=10) { timer.readyWarning=true; voice('Приготовься','ready'); }
-  if(isRest() && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining],0,.14,.17); }
+  if(timer.phase==='work' && timer.settings.rhythm && timer.remaining>3 && timer.remaining<timer.duration && (timer.duration-timer.remaining)%timer.settings.rhythm===0 && timer.remaining!==timer.lastRhythm) { timer.lastRhythm=timer.remaining; timer.rhythmCount++; tone(timer.rhythmCount%2 ? 780 : 980,0,.09,.16); }
+  if(timer.phase==='work' && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastWorkCountdown) { timer.lastWorkCountdown=timer.remaining; tone({3:920,2:760,1:620}[timer.remaining],0,.18,.3); }
+  if((timer.phase==='long'||timer.phase==='prep') && !timer.readyWarning && timer.duration>10 && timer.remaining>3 && timer.remaining<=10) { timer.readyWarning=true; voice('Приготовься','ready'); }
+  if(isRest() && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining],0,.18,.3); }
   updateTimer(); if(timer.remaining===0) nextPhase();
 }
 function startWorkout(id) {
@@ -289,7 +286,7 @@ function startPersonal() {
 }
 function pauseResume() { if(timer.phase==='done' || timer.phase==='stopped') return; if(timer.running) { timer.remaining=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000)); timer.running=false; clearInterval(timer.interval); timer.interval=null; releaseWakeLock(); if('speechSynthesis' in window) speechSynthesis.cancel(); } else { timer.running=true; ensureAudio(); requestWakeLock(); timer.endAt=Date.now()+timer.remaining*1000; timer.interval=setInterval(tick,200); } updateTimer(); }
 function finish() {
-  if(programQueue.length && programIndex<programQueue.length-1) { programIndex++; timer.settings=structuredClone(programQueue[programIndex]); timer.set=1; timer.cycle=1; if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue('Следующее упражнение')); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start'); return; }
+  if(programQueue.length && programIndex<programQueue.length-1) { programIndex++; timer.settings=structuredClone(programQueue[programIndex]); timer.set=1; timer.cycle=1; if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue('Следующее упражнение'),'stop'); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start'); return; }
   clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='done'; timer.remaining=0; releaseWakeLock(); if(currentProgramName!=='Проверка приложения') recordHistory(); voice(programQueue.length ? 'Всё! Красава, ты рок-звезда. Тренировка закончена.' : 'Упражнение закончено','final'); updateTimer(); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.add('hidden')); const mins=Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)); $('finishPanel').querySelector('.finish-title').textContent='Тренировка завершена'; $('finishPanel').querySelector('.finish-text').textContent=`${currentProgramName} · упражнений: ${programQueue.length||1} · подходов: ${programQueue.reduce((a,e)=>a+(e.sets||1),0)||timer.settings.sets} · длительность около ${mins} мин. Отдохни и попей воды.`; $('finishPanel').classList.remove('hidden');
 }
 function stopWorkout() { if(timer.phase==='done' || timer.phase==='stopped') return; if(!confirm('Остановить тренировку?')) return; clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='stopped'; releaseWakeLock(); if('speechSynthesis' in window) speechSynthesis.cancel(); voice('Тренировка остановлена'); updateTimer(); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.add('hidden')); $('finishPanel').classList.remove('hidden'); }
