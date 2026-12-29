@@ -538,3 +538,20 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 .wmini{margin-left:8px;border:0;border-radius:8px;padding:5px 9px;background:rgba(255,255,255,.1);color:inherit;user-select:none;-webkit-user-select:none}
 .constructor-card h3{margin:0 0 6px}
 @media (prefers-reduced-motion:reduce){.tab-panel{animation:none}}
+
+/* v58: steppers, short exercise rows, sticky play */
+#myPrograms .workout-card{padding:12px 16px!important;overflow:visible!important}
+#myPrograms .card-actions{position:sticky!important;top:calc(10px + env(safe-area-inset-top,0px));float:right;transform:none!important;margin:0 0 6px 10px;z-index:30}
+.ex-row{border-top:1px solid rgba(255,255,255,.12)}
+.ex-row>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px;cursor:pointer;list-style:none;font-weight:700;min-height:48px}
+.ex-row>summary::-webkit-details-marker{display:none}
+.ex-row>summary small{color:var(--muted,#aebbd1);font-weight:600;text-align:right;white-space:nowrap}
+.ex-row>summary::after{content:"▸";opacity:.7}
+.ex-row[open]>summary::after{content:"▾"}
+.ex-body{display:grid;gap:8px;padding:2px 0 14px}
+.step-row{display:grid;grid-template-columns:1fr 52px 76px 52px;align-items:center;gap:8px}
+.step-row span{font-size:.9rem;font-weight:600}
+.step-row strong{text-align:center;font-variant-numeric:tabular-nums}
+.step-row button{width:52px;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.12);color:inherit;font-size:1.4rem;font-weight:800;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.step-row button:active{background:linear-gradient(145deg,#e8cf96,#b98f4e);color:#1a1408}
+.reset-btn{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:inherit;font-weight:700;cursor:pointer}

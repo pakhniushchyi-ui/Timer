@@ -44,7 +44,7 @@ function backManual(i){ try{return JSON.parse(localStorage.getItem('backManual:'
 function backParams(i){
   const lvl=backEffLevel(i); const [sets,reps,work,kg]=backLevels[i][lvl-1];
   const m=backManual(i);
-  return {lvl,sets:m.sets||sets,reps:m.reps||reps,work:m.work||work,
+  return {lvl,sets:m.sets||sets,reps:m.reps||reps,work:m.work||work,rest:(m.rest!==undefined?m.rest:null),
     kg:(kg===null?null:(m.kg!==undefined&&m.kg!==null&&m.kg!==''?Number(m.kg):kg)),
     auto:{sets,reps,work,kg},manual:m};
 }
@@ -73,28 +73,34 @@ function buildBackQueue(){
   return personalProgram.map((base,i)=>{
     const pr=backParams(i);
     const isExactL2 = pr.lvl===2 && !Object.keys(pr.manual).length;
-    const e={...base,prep:i>0?60:base.prep,sets:pr.sets,work:pr.work,art:['back-01-bird-dog','back-02-heel-touches','back-03-dead-bug','back-04-goblet-squat','back-05-romanian-deadlift','back-06-glute-bridge','back-07-prone-leg-lift','back-08-side-plank','back-09-push-ups','back-10-elbow-plank'][i]};
+    const e={...base,prep:i>0?60:base.prep,sets:pr.sets,work:pr.work,longRest:(pr.rest!==null&&pr.rest!==undefined?pr.rest:base.longRest),art:['back-01-bird-dog','back-02-heel-touches','back-03-dead-bug','back-04-goblet-squat','back-05-romanian-deadlift','back-06-glute-bridge','back-07-prone-leg-lift','back-08-side-plank','back-09-push-ups','back-10-elbow-plank'][i]};
     if(i===0||i===7) e.cycles=pr.reps*2;
     e.note=backNote(i,pr);
     e.shortLine=`Уровень ${pr.lvl} • ${i===9?`${pr.sets} × ${pr.work} сек`:backHold[i]?`${pr.reps}/сторона × ${pr.work} сек`:`${pr.sets} × ${pr.reps}${backPerSide[i]?'/сторона':''}`}${pr.kg?` • ${pr.kg} кг${i===4?'/рука':''}`:''}`;
-    e.backVoice=true; e.backSummary=backSummary(i,pr,base);
+    e.backVoice=true; e.backSummary=backSummary(i,pr,{...base,longRest:e.longRest});
     return e;
   });
 }
+
+function stepRow(label,value,unit,attr){return `<div class="step-row"><span>${label}</span><button type="button" data-step="${attr}|-1" aria-label="Меньше">−</button><strong>${value}${unit?' '+unit:''}</strong><button type="button" data-step="${attr}|1" aria-label="Больше">+</button></div>`;}
+let openExercise=sessionStorage.getItem('openExercise')||'';
 function backCardHtml(p,q){
   const lvl=backProgramLevel();
   const rows=personalProgram.map((base,i)=>{
-    const pr=backParams(i); const adj=backAdj(i); const m=pr.manual;
-    const autoTxt=i===9?`${pr.auto.sets}×${pr.auto.work} сек`:backHold[i]?`${pr.auto.reps}/сторона × ${pr.auto.work} сек`:`${pr.auto.sets}×${pr.auto.reps}${backPerSide[i]?'/сторона':''}, работа ${pr.auto.work} сек`;
-    return `<div class="exercise-settings"><h4>${base.exercise}</h4>
-    <p class="card-info">Эффективный уровень: ${pr.lvl} · авто: ${autoTxt}${pr.auto.kg!==null?` · ${pr.auto.kg} кг${i===4?'/рука':''}`:''}</p>
-    <p class="card-info">Индивидуальная поправка</p>
-    <div class="adj-row"><button type="button" data-madj="${BACK_ID}|${i}|-1">−</button><strong>${adj>0?'+':''}${adj}</strong><button type="button" data-madj="${BACK_ID}|${i}|1">+</button></div>
-    <label>Подходов <input type="number" min="1" max="10" data-bmanual="${i}|sets" value="${m.sets||''}" placeholder="${pr.auto.sets}"></label>
-    <label>${backHold[i]?'Повторов на сторону':'Повторений'} <input type="number" min="1" max="60" data-bmanual="${i}|reps" value="${m.reps||''}" placeholder="${pr.auto.reps}"></label>
-    <label>${backHold[i]?'Удержание, сек':'Работа, сек'} <input type="number" min="1" max="600" data-bmanual="${i}|work" value="${m.work||''}" placeholder="${pr.auto.work}"></label>
-    ${pr.auto.kg!==null?`<label>${i===4?'Вес: кг на руку':'Вес гантели, кг'} <input type="number" step="0.05" min="0" data-bmanual="${i}|kg" value="${m.kg??''}" placeholder="${pr.auto.kg}"></label>`:''}
-    <button type="button" data-mreset="${BACK_ID}|${i}">Сбросить к автоматическим</button></div>`;
+    const pr=backParams(i); const adj=backAdj(i);
+    const restVal=pr.rest!==null&&pr.rest!==undefined?pr.rest:base.longRest;
+    const sum=i===9?`${pr.sets}×${pr.work} сек`:backHold[i]?`${pr.reps}/стор × ${pr.work} сек`:`${pr.sets}×${pr.reps}${backPerSide[i]?'/стор':''} · ${pr.work} сек`;
+    return `<details class="ex-row" data-exrow="${BACK_ID}|${i}" ${openExercise===BACK_ID+'|'+i?'open':''}>
+    <summary><span>${base.exercise}</span><small>${sum}${pr.kg?` · ${pr.kg} кг`:''}</small></summary>
+    <div class="ex-body">
+    ${stepRow('Поправка уровня',(adj>0?'+':'')+adj,'',`adj|${BACK_ID}|${i}|1`)}
+    ${stepRow('Подходов',pr.sets,'',`b|${i}|sets|1`)}
+    ${stepRow(backHold[i]?'Повторов на сторону':'Повторений',pr.reps,'',`b|${i}|reps|1`)}
+    ${stepRow(backHold[i]?'Удержание':'Работа',pr.work,'сек',`b|${i}|work|5`)}
+    ${base.longRest?stepRow('Отдых',restVal,'сек',`b|${i}|rest|5`):''}
+    ${pr.auto.kg!==null?stepRow(i===4?'Вес, кг/рука':'Вес гантели, кг',pr.kg,'',`b|${i}|kg|0.5`):''}
+    <button type="button" class="reset-btn" data-mreset="${BACK_ID}|${i}">Сбросить к автоматическим</button>
+    </div></details>`;
   }).join('');
   return `<p class="card-info">Уровень программы:<span class="level-selector">${[1,2,3,4,5].map((l)=>`<button type="button" class="${lvl===l?'active-level':''}" data-mprog="${BACK_ID}|${l}">${l}</button>`).join('')}</span></p>
   <details ${openMySettings===BACK_ID?'open':''} data-mdetails="${BACK_ID}"><summary>Настройки упражнений</summary>${rows}</details>
@@ -209,20 +215,34 @@ function updateTimer() {
 function ensureAudio() {
   const Audio=window.AudioContext || window.webkitAudioContext;
   if(!Audio) return null;
-  if(!audioContext) audioContext=new Audio();
-  if(audioContext.state!=='running') { const p=audioContext.resume(); if(p&&p.catch)p.catch(()=>{}); try{ const b=audioContext.createBuffer(1,1,22050); const src=audioContext.createBufferSource(); src.buffer=b; src.connect(audioContext.destination); src.start(0); }catch(e){} }
+  if(!audioContext || audioContext.state==='closed') audioContext=new Audio();
+  if(audioContext.state!=='running') { const p=audioContext.resume(); if(p&&p.catch)p.catch(()=>{}); }
   return audioContext;
 }
+let lastAudioCheck=0;
+function audioWatchdog(){ const now=Date.now(); if(now-lastAudioCheck<1500) return; lastAudioCheck=now;
+  if(timer.running && (!audioContext || audioContext.state!=='running')) ensureAudio();
+  if(timer.running && !wakeLock) requestWakeLock();
+}
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden && timer.running){ ensureAudio(); requestWakeLock(); } });
 function tone(frequency, delay=0, duration=.16, volume=.12) { const v=coachSettings().volume; volume*=Math.max(v,.55); if(v<=0) return;
-  const context=ensureAudio(); if(!context) return;
-  const start=context.currentTime+delay;
-  const oscillator=context.createOscillator(), gain=context.createGain();
-  oscillator.type='triangle'; oscillator.frequency.setValueAtTime(frequency,start);
-  gain.gain.setValueAtTime(.0001,start);
-  gain.gain.exponentialRampToValueAtTime(volume,start+.015);
-  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-  oscillator.connect(gain).connect(context.destination);
-  oscillator.start(start); oscillator.stop(start+duration+.02);
+  const schedule=(context)=>{
+    const start=context.currentTime+delay;
+    const oscillator=context.createOscillator(), gain=context.createGain();
+    oscillator.type='triangle'; oscillator.frequency.setValueAtTime(frequency,start);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+.015);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    oscillator.connect(gain).connect(context.destination);
+    oscillator.start(start); oscillator.stop(start+duration+.02);
+  };
+  let context=ensureAudio(); if(!context) return;
+  if(context.state==='running'){ schedule(context); return; }
+  // iOS can leave the context 'interrupted' mid-workout (voice, lock, call):
+  // resume first, then schedule; if resume fails, rebuild the context once.
+  const p=context.resume();
+  if(p&&p.then){ p.then(()=>schedule(context)).catch(()=>{ try{context.close();}catch(e){} audioContext=null; const c2=ensureAudio(); if(c2){ const p2=c2.resume(); if(p2&&p2.then)p2.then(()=>schedule(c2)).catch(()=>{}); else schedule(c2);} }); }
+  else schedule(context);
 }
 function soundCue(kind) {
   if(kind==='countUp') return; // отдельные пипы 3-2-1 звучат в tick()
@@ -263,6 +283,7 @@ function nextPhase() {
   if(timer.phase==='long') { timer.set++; timer.cycle=1; return enter('work',s.work,s.reminder?`Старт. ${s.reminder}`:'Старт','start'); }
 }
 function tick() {
+  audioWatchdog();
   timer.remaining=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000));
   if(timer.phase==='work' && timer.duration>30 && !timer.halfway && timer.remaining<=Math.floor(timer.duration/2) && timer.remaining>3){timer.halfway=true;voice('Половина');} if(timer.phase==='work' && timer.settings.cue15 && !timer.cue15Done && timer.remaining<=15 && timer.remaining>3) { timer.cue15Done=true; voice(timer.settings.cue15); }
   if(timer.phase==='work' && timer.settings.rhythm && timer.remaining>3 && timer.remaining<timer.duration && (timer.duration-timer.remaining)%timer.settings.rhythm===0 && timer.remaining!==timer.lastRhythm) { timer.lastRhythm=timer.remaining; timer.rhythmCount++; tone(timer.rhythmCount%2 ? 780 : 980,0,.09,.16); }
@@ -361,9 +382,15 @@ const myPrograms=[
 ]}];
 function myLevel(pid,i){return Number(localStorage.getItem('myProgramLevel:'+pid)||1)}
 function myQueue(p){ if(p.fixed||p.isPersonalProgram) return buildBackQueue();
- if(p.exercises[0]&&p.exercises[0][3]) return p.exercises.map(([exercise,levels,tech,meta],i)=>{const adj=Number(localStorage.getItem(`myAdj:${p.id}:${i}`)||0);const lvl=Math.max(1,myLevel(p.id,i)+adj);const [baseKg,sets,reps]=levels[Math.min(5,lvl)-1];const kg=Number(localStorage.getItem(`myKg:${p.id}:${i}`)||0)||baseKg;const repsLabel=(meta.repsLabels&&meta.repsLabels[Math.min(5,lvl)-1])||meta.repsLabel;const weightVoice=meta.bodyweight?'Текущая нагрузка: собственный вес тела.':meta.barbell?`Вес грифа — ${kg} килограммов.`:meta.perArm?`Вес — по ${kg} килограммов в каждой руке.`:`Вес — ${kg} килограммов.`;const weightLine=meta.bodyweight?'свой вес':`${kg} кг${meta.perArm?'/рука':''}`;const shortLine=`${meta.muscle} • ${sets} × ${repsLabel} • ${weightLine}`;return {exercise,note:shortLine,voiceNote:`${tech} ${weightVoice} ${sets} подхода по ${repsLabel} повторений. Отдых между подходами — ${meta.rest} секунд. Приготовься.`,art:meta.art,reminder:meta.reminder,shortLine,prep:i===0?55:75,work:Math.max(30,reps*4),shortRest:0,cycles:1,longRest:meta.rest,sets,voice:true};}); return p.exercises.map(([exercise,levels,tech],i)=>{const adj=Number(localStorage.getItem(`myAdj:${p.id}:${i}`)||0); const lvl=Math.max(1,myLevel(p.id,i)+adj); const [kg,sets,reps]=levels[Math.min(5,lvl)-1]; const pct=0; const manualKg=Number(localStorage.getItem(`myKg:${p.id}:${i}`)||0); const adjKg=manualKg||(kg?Math.max(1,Math.round(kg*(1+pct/100)*2)/2):0); const adjReps=Math.max(4,Math.round(reps*(1+pct/200))); const weightText=adjKg?`Возьми гантели по ${adjKg} килограммов. `:'Без веса. '; return {exercise,note:`${tech} ${weightText}${sets} подхода по ${adjReps} повторений.`,prep:40,work:Math.max(35,adjReps*4),shortRest:90,cycles:1,longRest:60,sets,voice:true};}); }
-let openMySettings=sessionStorage.getItem('openMySettings')||''; function renderMyPrograms(){ $('myPrograms').innerHTML='<p class="eyebrow">ОСНОВНЫЕ ТРЕНИРОВКИ</p><h2>Мои программы</h2>'+myPrograms.map((p)=>{const q=myQueue(p); return `<article class="workout-card"><h3 class="card-title">${p.name}</h3><p class="card-info">${p.desc} · ${p.exercises.length} упражнений · ≈${programMinutes(q)} мин</p>${p.fixed?backCardHtml(p,q):`<p class="card-info">Уровень программы:<span class="level-selector">${[1,2,3,4,5].map((l)=>`<button type="button" class="${Number(localStorage.getItem('myProgramLevel:'+p.id)||1)===l?'active-level':''}" data-mprog="${p.id}|${l}">${l}</button>`).join('')}</span></p><details ${openMySettings===p.id?'open':''} data-mdetails="${p.id}"><summary>Настройки упражнений</summary>${p.exercises.map(([name,levels,tech,meta],i)=>{const adj=Number(localStorage.getItem(`myAdj:${p.id}:${i}`)||0); const lvl=Math.max(1,myLevel(p.id,i)+adj);const [baseKg,sets,reps]=levels[Math.min(5,lvl)-1];const kg=(meta?(Number(localStorage.getItem(`myKg:${p.id}:${i}`)||0)||baseKg):baseKg);return `<div class="exercise-settings">${meta?.art?`<img class="exercise-art" src="${(window.ALPHA_ART&&window.ALPHA_ART[meta.art])||meta.art}" alt="${name}">`:''}<h4>${name}</h4>${meta?`<p class="card-info">${meta.muscle} • ${sets} × ${(meta.repsLabels&&meta.repsLabels[Math.min(5,lvl)-1])||meta.repsLabel} • ${meta.bodyweight?'свой вес':kg+' кг'+(meta.perArm?'/рука':'')} · отдых ${meta.rest} сек</p>`:''}<p class="card-info">Итоговая нагрузка: уровень ${lvl}, ${kg?kg+(meta&&meta.perArm?' кг на руку, ':' кг, '):''}${sets}×${reps}</p><div class="adj-row"><button type="button" data-madj="${p.id}|${i}|-1">−</button><strong>${adj>0?'+':''}${adj}</strong><button type="button" data-madj="${p.id}|${i}|1">+</button></div>${kg?`<label>${meta&&meta.barbell?'Вес грифа, кг':meta&&!meta.perArm?'Вес гантели, кг':'Вес: кг на руку'} <input type="number" step="0.05" min="0" data-mkg="${p.id}|${i}" value="${localStorage.getItem('myKg:'+p.id+':'+i)||kg}"></label><button type="button" data-mreset="${p.id}|${i}">Использовать вес программы</button>`:''}</div>`;}).join('')}</details>`}<div class="card-actions"><button class="play" data-mstart="${p.id}">▶ Начать</button></div></article>`;}).join(''); }
-$('myPrograms')?.addEventListener('toggle',(e)=>{if(e.target.dataset?.mdetails){openMySettings=e.target.open?e.target.dataset.mdetails:'';sessionStorage.setItem('openMySettings',openMySettings);}},true); $('myPrograms')?.addEventListener('click',(e)=>{const pr=e.target.closest('button[data-mprog]'); if(pr){const [pid,l]=pr.dataset.mprog.split('|'); localStorage.setItem('myProgramLevel:'+pid,l); const p=myPrograms.find((x)=>x.id===pid); p.exercises.forEach((_,i)=>localStorage.removeItem(`myLevel:${pid}:${i}`)); renderMyPrograms(); return;} const ex=e.target.closest('button[data-mex]'); if(ex){const [pid,i,l]=ex.dataset.mex.split('|'); localStorage.setItem(`myLevel:${pid}:${i}`,l); renderMyPrograms(); return;} const ad=e.target.closest('button[data-madj]'); if(ad){const [pid,i,d]=ad.dataset.madj.split('|'); const v=Number(localStorage.getItem(`myAdj:${pid}:${i}`)||0)+Number(d); localStorage.setItem(`myAdj:${pid}:${i}`,pid===BACK_ID?Math.max(-4,Math.min(4,v)):Math.max(-3,Math.min(10,v))); renderMyPrograms(); return;} const rs=e.target.closest('button[data-mreset]'); if(rs){const [pid,i]=rs.dataset.mreset.split('|'); localStorage.removeItem(`myKg:${pid}:${i}`); localStorage.removeItem(`myPct:${pid}:${i}`); localStorage.removeItem(`myAdj:${pid}:${i}`); if(pid===BACK_ID)localStorage.removeItem('backManual:'+i); renderMyPrograms(); return;} const st=e.target.closest('button[data-mstart]'); if(st){const p=myPrograms.find((x)=>x.id===st.dataset.mstart); startQueue(myQueue(p),p.name);}});
+ if(p.exercises[0]&&p.exercises[0][3]) return p.exercises.map(([exercise,levels,tech,meta],i)=>{const adj=Number(localStorage.getItem(`myAdj:${p.id}:${i}`)||0);const lvl=Math.max(1,myLevel(p.id,i)+adj);const [baseKg,baseSets,baseReps]=levels[Math.min(5,lvl)-1];let man={};try{man=JSON.parse(localStorage.getItem(`myManual:${p.id}:${i}`)||'{}')}catch(_){} const sets=man.sets||baseSets; const reps=man.reps||baseReps; const rest=man.rest!==undefined?man.rest:meta.rest; const workSec=man.work||Math.max(30,reps*4); const kg=Number(localStorage.getItem(`myKg:${p.id}:${i}`)||0)||baseKg;const repsLabel=(meta.repsLabels&&meta.repsLabels[Math.min(5,lvl)-1])||meta.repsLabel;const weightVoice=meta.bodyweight?'Текущая нагрузка: собственный вес тела.':meta.barbell?`Вес грифа — ${kg} килограммов.`:meta.perArm?`Вес — по ${kg} килограммов в каждой руке.`:`Вес — ${kg} килограммов.`;const weightLine=meta.bodyweight?'свой вес':`${kg} кг${meta.perArm?'/рука':''}`;const shortLine=`${meta.muscle} • ${sets} × ${repsLabel} • ${weightLine}`;return {exercise,note:shortLine,voiceNote:`${tech} ${weightVoice} ${sets} подхода по ${repsLabel} повторений. Отдых между подходами — ${rest} секунд. Приготовься.`,art:meta.art,reminder:meta.reminder,shortLine,prep:i===0?55:75,work:workSec,shortRest:0,cycles:1,longRest:rest,sets,voice:true};}); return p.exercises.map(([exercise,levels,tech],i)=>{const adj=Number(localStorage.getItem(`myAdj:${p.id}:${i}`)||0); const lvl=Math.max(1,myLevel(p.id,i)+adj); const [kg,sets,reps]=levels[Math.min(5,lvl)-1]; const pct=0; const manualKg=Number(localStorage.getItem(`myKg:${p.id}:${i}`)||0); const adjKg=manualKg||(kg?Math.max(1,Math.round(kg*(1+pct/100)*2)/2):0); const adjReps=Math.max(4,Math.round(reps*(1+pct/200))); const weightText=adjKg?`Возьми гантели по ${adjKg} килограммов. `:'Без веса. '; return {exercise,note:`${tech} ${weightText}${sets} подхода по ${adjReps} повторений.`,prep:40,work:Math.max(35,adjReps*4),shortRest:90,cycles:1,longRest:60,sets,voice:true};}); }
+let openMySettings=sessionStorage.getItem('openMySettings')||''; function renderMyPrograms(){ $('myPrograms').innerHTML='<p class="eyebrow">ОСНОВНЫЕ ТРЕНИРОВКИ</p><h2>Мои программы</h2>'+myPrograms.map((p)=>{const q=myQueue(p); return `<article class="workout-card"><div class="card-actions"><button class="play" data-mstart="${p.id}" aria-label="Начать ${p.name}">▶ Начать</button></div><h3 class="card-title">${p.name}</h3><p class="card-info">${p.desc} · ${p.exercises.length} упражнений · ≈${programMinutes(q)} мин</p>${p.fixed?backCardHtml(p,q):`<p class="card-info">Уровень программы:<span class="level-selector">${[1,2,3,4,5].map((l)=>`<button type="button" class="${Number(localStorage.getItem('myProgramLevel:'+p.id)||1)===l?'active-level':''}" data-mprog="${p.id}|${l}">${l}</button>`).join('')}</span></p><details ${openMySettings===p.id?'open':''} data-mdetails="${p.id}"><summary>Настройки упражнений</summary>${p.exercises.map(([name,levels,tech,meta],i)=>{const adj=Number(localStorage.getItem(`myAdj:${p.id}:${i}`)||0); const lvl=Math.max(1,myLevel(p.id,i)+adj);const [baseKg,baseSets,baseReps]=levels[Math.min(5,lvl)-1];let man={};try{man=JSON.parse(localStorage.getItem(`myManual:${p.id}:${i}`)||'{}')}catch(_){} const sets=man.sets||baseSets, reps=man.reps||baseReps, rest=man.rest!==undefined?man.rest:(meta?meta.rest:60), workSec=man.work||Math.max(30,reps*4);const kg=(meta?(Number(localStorage.getItem(`myKg:${p.id}:${i}`)||0)||baseKg):baseKg);return `<details class="ex-row" data-exrow="${p.id}|${i}" ${openExercise===p.id+'|'+i?'open':''}><summary><span>${name}</span><small>${sets}×${reps}${kg?` · ${kg} кг${meta&&meta.perArm?'/рука':''}`:''} · ${workSec} сек</small></summary><div class="ex-body">${stepRow('Поправка уровня',(adj>0?'+':'')+adj,'',`adj|${p.id}|${i}|1`)}${stepRow('Подходов',sets,'',`m|${p.id}|${i}|sets|1`)}${stepRow('Повторений',reps,'',`m|${p.id}|${i}|reps|1`)}${stepRow('Работа',workSec,'сек',`m|${p.id}|${i}|work|5`)}${stepRow('Отдых',rest,'сек',`m|${p.id}|${i}|rest|5`)}${kg?stepRow(meta&&meta.barbell?'Вес грифа, кг':meta&&!meta.perArm?'Вес гантели, кг':'Вес, кг/рука',kg,'',`kg|${p.id}|${i}|0.5`):''}<button type="button" class="reset-btn" data-mreset="${p.id}|${i}">Сбросить к автоматическим</button></div></details>`;}).join('')}</details>`}</article>`;}).join(''); }
+$('myPrograms')?.addEventListener('toggle',(e)=>{if(e.target.dataset?.mdetails){openMySettings=e.target.open?e.target.dataset.mdetails:'';sessionStorage.setItem('openMySettings',openMySettings);} if(e.target.dataset?.exrow){openExercise=e.target.open?e.target.dataset.exrow:'';sessionStorage.setItem('openExercise',openExercise);}},true); $('myPrograms')?.addEventListener('click',(e)=>{const sb=e.target.closest('button[data-step]'); if(sb){const parts=sb.dataset.step.split('|'); const dir=Number(parts.pop()); const kind=parts[0];
+ if(kind==='adj'){const pid=parts[1],i=parts[2]; const v=Number(localStorage.getItem(`myAdj:${pid}:${i}`)||0)+dir; localStorage.setItem(`myAdj:${pid}:${i}`,pid===BACK_ID?Math.max(-4,Math.min(4,v)):Math.max(-3,Math.min(10,v)));}
+ else if(kind==='b'){const i=Number(parts[1]),field=parts[2],step=Number(parts[3]); const pr=backParams(i); const cur=field==='rest'?(pr.rest!==null&&pr.rest!==undefined?pr.rest:personalProgram[i].longRest):pr[field]; const lim={sets:[1,10],reps:[1,60],work:[5,600],rest:[0,300],kg:[0,50]}[field]; const m=backManual(i); m[field]=Math.max(lim[0],Math.min(lim[1],Math.round((cur+dir*step)*100)/100)); localStorage.setItem('backManual:'+i,JSON.stringify(m));}
+ else if(kind==='kg'){const pid=parts[1],i=parts[2],step=Number(parts[3]); const prog=myPrograms.find(x=>x.id===pid); const lvl=Math.max(1,myLevel(pid,i)+Number(localStorage.getItem(`myAdj:${pid}:${i}`)||0)); const baseKg=prog.exercises[Number(i)][1][Math.min(5,lvl)-1][0]; const cur=Number(localStorage.getItem(`myKg:${pid}:${i}`)||0)||baseKg; localStorage.setItem(`myKg:${pid}:${i}`,Math.max(0,Math.round((cur+dir*step)*100)/100));}
+ else if(kind==='m'){const pid=parts[1],i=Number(parts[2]),field=parts[3],step=Number(parts[4]); const prog=myPrograms.find(x=>x.id===pid); const [name,levels,tech,meta]=prog.exercises[i]; const lvl=Math.max(1,myLevel(pid,i)+Number(localStorage.getItem(`myAdj:${pid}:${i}`)||0)); const [baseKg,baseSets,baseReps]=levels[Math.min(5,lvl)-1]; let man={};try{man=JSON.parse(localStorage.getItem(`myManual:${pid}:${i}`)||'{}')}catch(_){} const cur=field==='sets'?(man.sets||baseSets):field==='reps'?(man.reps||baseReps):field==='rest'?(man.rest!==undefined?man.rest:(meta?meta.rest:60)):(man.work||Math.max(30,(man.reps||baseReps)*4)); const lim={sets:[1,10],reps:[1,60],work:[5,600],rest:[0,300]}[field]; man[field]=Math.max(lim[0],Math.min(lim[1],cur+dir*step)); localStorage.setItem(`myManual:${pid}:${i}`,JSON.stringify(man));}
+ renderMyPrograms(); return;}
+ const pr=e.target.closest('button[data-mprog]'); if(pr){const [pid,l]=pr.dataset.mprog.split('|'); localStorage.setItem('myProgramLevel:'+pid,l); const p=myPrograms.find((x)=>x.id===pid); p.exercises.forEach((_,i)=>localStorage.removeItem(`myLevel:${pid}:${i}`)); renderMyPrograms(); return;} const ex=e.target.closest('button[data-mex]'); if(ex){const [pid,i,l]=ex.dataset.mex.split('|'); localStorage.setItem(`myLevel:${pid}:${i}`,l); renderMyPrograms(); return;} const ad=e.target.closest('button[data-madj]'); if(ad){const [pid,i,d]=ad.dataset.madj.split('|'); const v=Number(localStorage.getItem(`myAdj:${pid}:${i}`)||0)+Number(d); localStorage.setItem(`myAdj:${pid}:${i}`,pid===BACK_ID?Math.max(-4,Math.min(4,v)):Math.max(-3,Math.min(10,v))); renderMyPrograms(); return;} const rs=e.target.closest('button[data-mreset]'); if(rs){const [pid,i]=rs.dataset.mreset.split('|'); localStorage.removeItem(`myKg:${pid}:${i}`); localStorage.removeItem(`myPct:${pid}:${i}`); localStorage.removeItem(`myAdj:${pid}:${i}`); localStorage.removeItem(`myManual:${pid}:${i}`); if(pid===BACK_ID)localStorage.removeItem('backManual:'+i); renderMyPrograms(); return;} const st=e.target.closest('button[data-mstart]'); if(st){const p=myPrograms.find((x)=>x.id===st.dataset.mstart); startQueue(myQueue(p),p.name);}});
 $('myPrograms')?.addEventListener('input',(e)=>{const r=e.target.closest('input[type=range][data-mpct]'); if(r){const [pid,i]=r.dataset.mpct.split('|'); localStorage.setItem(`myPct:${pid}:${i}`,r.value); const lbl=r.nextElementSibling; if(lbl) lbl.textContent=r.value+'%'; const row=r.closest('p'); const tot=row?.querySelector('[data-mtotal]'); if(tot) tot.textContent=Math.max(4,Math.round(Number(tot.dataset.baseReps)*(1+Number(r.value)/200))); const kgIn=row?.querySelector('input[data-mkg]'); const prog=myPrograms.find((x)=>x.id===pid); const baseKg=prog?.exercises[Number(i)]?.[1]?.[myLevel(pid,Number(i))-1]?.[0]; if(kgIn && baseKg && !localStorage.getItem(`myKg:${pid}:${i}`)) kgIn.value=Math.max(1,Math.round(baseKg*(1+Number(r.value)/100)*2)/2);}}); $('myPrograms')?.addEventListener('change',(e)=>{const bm=e.target.closest('input[data-bmanual]'); if(bm){const [i,field]=bm.dataset.bmanual.split('|'); const m=backManual(Number(i)); if(bm.value==='')delete m[field]; else m[field]=Number(bm.value); localStorage.setItem('backManual:'+i,JSON.stringify(m)); renderMyPrograms(); return;} const kgIn=e.target.closest('input[data-mkg]'); if(kgIn){const [pid,i]=kgIn.dataset.mkg.split('|'); if(kgIn.value) localStorage.setItem(`myKg:${pid}:${i}`,kgIn.value); else localStorage.removeItem(`myKg:${pid}:${i}`); renderMyPrograms(); return;} const sel=e.target.closest('select[data-mpct]'); if(sel){const [pid,i]=sel.dataset.mpct.split('|'); localStorage.setItem(`myPct:${pid}:${i}`,sel.value); renderMyPrograms();}});
 renderMyPrograms();
 
