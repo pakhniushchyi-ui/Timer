@@ -559,3 +559,12 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 .exercise-arrow{min-height:60px;border:1px solid rgba(255,255,255,.18);border-radius:16px;background:rgba(255,255,255,.08);color:inherit;font-size:1.8rem;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .exercise-arrow:active{background:rgba(232,207,150,.35)}
 .exercise-arrow:disabled{opacity:.25;cursor:default}
+
+/* v60: arrows beside timer digits, bottom two full buttons */
+.time-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px}
+.time-row .time{margin:2px 0;min-width:0}
+.time-row .exercise-arrow{width:44px;height:44px;min-height:44px;padding:0;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.07);color:inherit;font-size:.72rem;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.time-row .exercise-arrow:active{background:rgba(232,207,150,.35)}
+.time-row .exercise-arrow:disabled{opacity:.22;cursor:default}
+.timer-actions{grid-template-columns:1fr 1fr!important}
+.timer-actions button{min-width:0;white-space:nowrap}
