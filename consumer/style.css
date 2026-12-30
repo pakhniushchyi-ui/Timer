@@ -592,3 +592,17 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 .yday.today{outline:1px solid rgba(255,255,255,.6);border-radius:50%}
 .yday.sel{box-shadow:0 0 0 2px #ffb066;border-radius:50%}
 .empty-plus{width:100%;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer;font:inherit}
+
+
+/* v63 two tabs */
+.bottom-nav{grid-template-columns:repeat(2,1fr)!important}
+.small-plus63{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:14px auto 96px;border-radius:50%;border:1px solid rgba(212,178,106,.55);background:rgba(212,178,106,.16);color:#fff;font-size:30px;line-height:1;cursor:pointer}
+.data-fold63 summary{cursor:pointer;font-weight:700;padding:6px 0}
+.year-section .year-body{background:#000;border-radius:18px;padding:16px 14px}
+.year-section .ycal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px}
+.year-section .ymonth h4{color:#fff;font-size:14px;text-transform:none;letter-spacing:0;opacity:1}
+.year-section .ygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.year-section .yday{aspect-ratio:1;border:0;border-radius:3px;background:#2b2b2b;color:transparent!important;font-size:0;padding:0;cursor:pointer}
+.year-section .yday.done{background:#1e9bff;color:transparent!important}
+.year-section .yday.today{outline:2px solid #fff;outline-offset:1px;border-radius:3px}
+.year-section .yday.sel{box-shadow:0 0 0 2px #7cc7ff;border-radius:3px}

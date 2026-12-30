@@ -687,3 +687,40 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
 })();
 
 document.addEventListener('click',e=>{if(e.target.closest('#emptyPlus'))document.getElementById('addProgram')?.click();});
+
+
+/* ===== v63: exactly two tabs ===== */
+(function(){
+ const train=document.getElementById('tabTrain'), data=document.getElementById('tabHome');
+ if(!train||!data) return;
+ const nav=document.querySelector('.bottom-nav');
+ nav.innerHTML='<button data-tab="tabTrain" class="active"><span>🏋</span>Тренировки</button><button data-tab="tabHome"><span>▦</span>Данные</button>';
+ const panels={tabTrain:train,tabHome:data};
+ function show(id){Object.entries(panels).forEach(([k,p])=>p.classList.toggle('hidden',k!==id));
+  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id)); window.scrollTo({top:0});}
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+ // Tab 1: programmes only + small plus at bottom
+ ['dashboard','progressWidget','historySection','ideasSection','howItWorks','progStats','workoutsSection','exercisesSection','workoutList','settingsSection'].forEach(id=>{const e=document.getElementById(id); if(e&&train.contains(e)) e.style.display='none';});
+ const my=document.getElementById('myPrograms'); if(my) train.appendChild(my);
+ const pl=document.getElementById('programList'); if(pl) train.appendChild(pl);
+ let plus=document.getElementById('smallPlus63');
+ if(!plus){plus=document.createElement('button');plus.id='smallPlus63';plus.type='button';plus.className='small-plus63';plus.textContent='+';plus.setAttribute('aria-label','Создать свою тренировку');}
+ train.appendChild(plus);
+ plus.onclick=()=>document.getElementById('addProgram')?.click();
+ // Tab 2 order: weight, calendar, then collapsed constructor/backup/settings
+ const weight=data.querySelector('.weight-section');
+ const year=data.querySelector('.year-section');
+ const ctor=data.querySelector('.constructor-card');
+ if(weight) data.prepend(weight);
+ if(year&&weight) weight.after(year);
+ // Wrap constructor + library + settings in collapsed details
+ let fold=document.getElementById('dataFold63');
+ if(!fold){fold=document.createElement('details');fold.id='dataFold63';fold.className='personal data-fold63';
+  fold.innerHTML='<summary>Конструктор и резервная копия</summary><div class="data-fold-body"></div>';}
+ data.appendChild(fold);
+ const body=fold.querySelector('.data-fold-body');
+ [ctor,document.getElementById('exercisesSection'),document.getElementById('workoutList'),document.getElementById('settingsSection')].forEach(e=>{if(e)body.appendChild(e);});
+ // Move backup block (inside year section, outside calendar details) into fold
+ if(year){[...year.children].forEach(e=>{if(!e.classList.contains('year-details')) body.appendChild(e);});}
+ show('tabTrain');
+})();
