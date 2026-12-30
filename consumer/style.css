@@ -569,40 +569,18 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 .timer-actions{grid-template-columns:1fr 1fr!important}
 .timer-actions button{min-width:0;white-space:nowrap}
 
-/* v61 year calendar + backup */
-.ycal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:12px 0}
-.ymonth h4{margin:0 0 6px;font-size:13px;opacity:.85}
-.ygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.yday{aspect-ratio:1;border:0;border-radius:50%;background:transparent;color:inherit;font-size:11px;cursor:pointer;padding:0}
-.yday.done{background:rgba(255,176,102,.85);color:#201405;font-weight:700}
-.yday.today{outline:1px solid currentColor}
-.yday.sel{box-shadow:0 0 0 2px #ffb066}
-.yday-detail{margin:10px 0}
-.bk-import{display:inline-flex;align-items:center;cursor:pointer}
 
-/* v62 year dots one screen */
-.year-details>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;padding:6px 0;list-style:none}
-.year-details>summary::-webkit-details-marker{display:none}
-.year-details>summary small{opacity:.7;font-weight:500}
-.ycal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin:10px 0}
-.ymonth h4{margin:0 0 4px;font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
-.ygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
-.yday{aspect-ratio:1;font-size:9px;line-height:1;color:rgba(255,255,255,.28)}
-.yday.done{background:transparent;color:#ffb066;font-size:12px}
-.yday.today{outline:1px solid rgba(255,255,255,.6);border-radius:50%}
-.yday.sel{box-shadow:0 0 0 2px #ffb066;border-radius:50%}
-.empty-plus{width:100%;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer;font:inherit}
-
-
-/* v63 two tabs */
-.bottom-nav{grid-template-columns:repeat(2,1fr)!important}
-.small-plus63{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin:14px auto 96px;border-radius:50%;border:1px solid rgba(212,178,106,.55);background:rgba(212,178,106,.16);color:#fff;font-size:30px;line-height:1;cursor:pointer}
-.data-fold63 summary{cursor:pointer;font-weight:700;padding:6px 0}
-.year-section .year-body{background:#000;border-radius:18px;padding:16px 14px}
-.year-section .ycal{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px}
-.year-section .ymonth h4{color:#fff;font-size:14px;text-transform:none;letter-spacing:0;opacity:1}
-.year-section .ygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-.year-section .yday{aspect-ratio:1;border:0;border-radius:3px;background:#2b2b2b;color:transparent!important;font-size:0;padding:0;cursor:pointer}
-.year-section .yday.done{background:#1e9bff;color:transparent!important}
-.year-section .yday.today{outline:2px solid #fff;outline-offset:1px;border-radius:3px}
-.year-section .yday.sel{box-shadow:0 0 0 2px #7cc7ff;border-radius:3px}
+/* v65 */
+.small-plus65{display:block;margin:14px auto 90px;width:52px;height:52px;border-radius:50%;font-size:28px;line-height:1;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.35);cursor:pointer}
+.year-section{background:#000}
+.year-head{display:flex;align-items:center;justify-content:space-between}
+.year-head h2{margin:4px 0}
+.year-nav{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25);font-size:22px;cursor:pointer}
+.year-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin-top:10px}
+.ym p{margin:0 0 6px;font-size:13px;color:#cfd6e4}
+.ydays{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.yd{aspect-ratio:1;border:0;border-radius:2px;background:#2a2f3a;padding:0;cursor:pointer;min-height:8px}
+.yd.empty{background:transparent;cursor:default}
+.yd.on{background:#2f7bff}
+.yd.today{outline:1.5px solid #fff;outline-offset:0}
+#backupFold button{margin-top:10px}

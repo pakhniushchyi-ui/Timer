@@ -179,7 +179,7 @@ function renderLibrary() {
 }
 function programMinutes(list) { return Math.ceil(list.reduce((sum,s)=>sum+s.prep+s.sets*(s.cycles*s.work+Math.max(0,s.cycles-1)*s.shortRest)+Math.max(0,s.sets-1)*s.longRest,0)/60); }
 function renderPrograms() {
-  $('programList').innerHTML=programs.length ? programs.map((item)=>`<article class="workout-card"><h2 class="card-title">${escapeHtml(item.name)}</h2><p class="card-info">${item.exercises.length} упражнений · около ${programMinutes(item.exercises)} мин</p><div class="card-actions"><button class="play" data-paction="play" data-id="${item.id}">▶ Начать</button><button class="edit" data-paction="edit" data-id="${item.id}">Изменить</button><button class="edit" data-paction="copy" data-id="${item.id}">Копия</button><button class="delete" data-paction="delete" data-id="${item.id}">Удалить</button></div></article>`).join('') : '<button type="button" class="intro empty-plus" id="emptyPlus">Пока пусто. Нажми +, чтобы собрать первую тренировку.</button>';
+  $('programList').innerHTML=programs.length ? programs.map((item)=>`<article class="workout-card"><h2 class="card-title">${escapeHtml(item.name)}</h2><p class="card-info">${item.exercises.length} упражнений · около ${programMinutes(item.exercises)} мин</p><div class="card-actions"><button class="play" data-paction="play" data-id="${item.id}">▶ Начать</button><button class="edit" data-paction="edit" data-id="${item.id}">Изменить</button><button class="edit" data-paction="copy" data-id="${item.id}">Копия</button><button class="delete" data-paction="delete" data-id="${item.id}">Удалить</button></div></article>`).join('') : '<p class="intro">Пока пусто. Нажми +, чтобы собрать первую тренировку.</p>';
 }
 function renderProgramDraft() {
   $('programExercises').innerHTML=programDraft.map((s,i)=>`<fieldset class="program-exercise"><legend>${i+1}. ${escapeHtml(s.exercise || 'Упражнение')}</legend>
@@ -340,6 +340,7 @@ $('workoutList').addEventListener('click',(event)=>{ const button=event.target.c
 $('closeFinish').addEventListener('click',exitTimer); $('hideHow').addEventListener('click',()=>{localStorage.setItem('howHidden','1');$('howItWorks').classList.add('hidden');$('howButton').classList.remove('hidden');}); $('howButton').addEventListener('click',()=>{$('howItWorks').classList.remove('hidden');$('howItWorks').open=true;$('howButton').classList.add('hidden');}); $('weekDots').addEventListener('click',(e)=>{const b=e.target.closest('button[data-day]');if(b)showHistoryDay(b.dataset.day);}); $('playDemo').addEventListener('click',()=>startQueue(demoProgram,'Проверка приложения')); $('shareResult').addEventListener('click',shareResult); $('pause').addEventListener('click',pauseResume); $('skip').addEventListener('click',skipPhase); $('prevExercise')?.addEventListener('click',()=>jumpExercise(-1)); $('nextExercise')?.addEventListener('click',()=>jumpExercise(1)); $('exitTimer').addEventListener('click',exitTimer); restore();
 
 
+document.querySelectorAll('.bottom-nav button').forEach((b)=>b.addEventListener('click',()=>{document.querySelectorAll('.bottom-nav button').forEach((x)=>x.classList.toggle('active',x===b)); const target=b.dataset.nav==='top'?document.body:document.getElementById(b.dataset.nav); target?.scrollIntoView({behavior:'smooth',block:'start'});}));
 
 ['voiceMode','jokeFreq','soundVolume'].forEach((id)=>{ const el=$(id); if(!el) return; el.value=localStorage.getItem(id) ?? el.value; el.addEventListener('change',()=>localStorage.setItem(id,el.value)); });
 $('previewVoice')?.addEventListener('click',()=>{ ensureAudio(); const keep=timer.settings; timer.settings={voice:true}; voice(`Подготовка. ${$('exercise').value||'Упражнение'}. Работа ${$('work').value} секунд, подходов ${$('sets').value}.`,'ready'); timer.settings=keep; });
@@ -349,6 +350,9 @@ $('saveWeight')?.addEventListener('click',()=>{const kg=Number($('weightInput').
 renderProgress();
 
 // Separate screens v9
+const screenMap={home:['myPrograms','progressWidget','howItWorks','workoutsSection','programList','ideasSection'],exercises:['exercisesSection','workoutList'],progress:['historySection','progressWidget'],settings:['settingsSection']};
+function showScreen(name){ const show=new Set(screenMap[name]||screenMap.home); ['progressWidget','howItWorks','workoutsSection','programList','exercisesSection','workoutList','historySection','settingsSection','ideasSection'].forEach((id)=>{const el=document.getElementById(id); if(el) el.style.display=show.has(id)?'':'none';}); document.querySelectorAll('.bottom-nav button').forEach((b)=>b.classList.toggle('active',b.dataset.screen===name)); window.scrollTo({top:0}); }
+document.querySelectorAll('.bottom-nav button').forEach((b)=>{ b.dataset.screen={top:'home',exercisesSection:'exercises',workoutsSection:'home',historySection:'progress'}[b.dataset.nav]||'home'; b.onclick=()=>showScreen(b.dataset.screen); });
 showScreen('home');
 
 const ideas=[
@@ -415,7 +419,7 @@ function renderProgressModule(){
   let cells=''; const wd=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<span class="cal-wd">${d}</span>`).join('');
   for(let i=0;i<startOffset;i++)cells+='<span></span>';
   for(let d=1;d<=daysIn;d++){const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    cells+=`<button type="button" class="cal-day${dates.has(key)?' done':''}${y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate()?' today':''}" data-cal="${key}" title="${key}">${byDay[key]?'●':'·'}</button>`;}
+    cells+=`<button type="button" class="cal-day${dates.has(key)?' done':''}${y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate()?' today':''}" data-cal="${key}">${d}</button>`;}
   const monthName=view.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
   // weekly activity last 8 weeks
   let bars=''; for(let w=7;w>=0;w--){const end=Date.now()-w*7*864e5,start=end-7*864e5;
@@ -463,6 +467,74 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
   host.innerHTML=`<div class="act-bars">${bars}</div>`;}
  else renderProgressModule();});
 
+
+/* ===== v53 Futuristic dashboard redesign (navigation only) ===== */
+(function(){
+ const lib=document.getElementById('libraryView'); if(!lib) return;
+ const mk=(id,cls)=>{const d=document.createElement('div');d.id=id;d.className=cls;return d;};
+ const home=mk('tabHome','tab-panel'), train=mk('tabTrain','tab-panel hidden'), prog=home;
+ const logo=lib.querySelector('.logo');
+ const dash=mk('dashboard','dashboard');
+ home.appendChild(dash);
+ const move=(panel,id)=>{const el=document.getElementById(id); if(el) panel.appendChild(el);};
+ // Trainings: programmes, constructor, templates, library
+ const th=document.createElement('h2'); th.className='tab-title'; th.textContent='Тренировки'; train.appendChild(th);
+ move(train,'myPrograms'); move(train,'workoutsSection'); move(train,'programList');
+ move(train,'ideasSection'); move(train,'exercisesSection'); move(train,'workoutList');
+ // Progress: existing progress widget + history/calendar + stats
+ move(prog,'progressWidget'); move(prog,'historySection');
+ const stats=mk('progStats','personal'); prog.appendChild(stats);
+ const how=document.getElementById('howItWorks'); if(how) home.appendChild(how);
+ lib.appendChild(home); lib.appendChild(train);
+ const settings=document.getElementById('settingsSection'); if(settings) prog.appendChild(settings);
+ // Bottom navigation: 3 sections
+ const nav=document.querySelector('.bottom-nav');
+ nav.innerHTML='<button data-tab="tabHome" class="active"><span>⌂</span>Главная</button><button data-tab="tabTrain"><span>🏋</span>Тренировки</button>';
+ const panels={tabHome:home,tabTrain:train};
+ function show(id){Object.entries(panels).forEach(([k,p])=>p.classList.toggle('hidden',k!==id));
+   nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));
+   localStorage.setItem('timerTab',id); window.scrollTo({top:0}); renderDash();}
+ nav.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+ function data(){let e=[],w=[],k=[];try{e=JSON.parse(localStorage.getItem('workoutEntries')||'[]')}catch(_){}
+   try{w=JSON.parse(localStorage.getItem('weightLog')||'[]')}catch(_){}
+   try{k=JSON.parse(localStorage.getItem('kcalLog')||'[]')}catch(_){} return{e,w,k};}
+ const today=()=>new Date().toISOString().slice(0,10);
+ function renderDash(){
+  const {e,w,k}=data(); const now=Date.now();
+  const week=e.filter(x=>(now-new Date(x.date))/864e5<7).length;
+  const todayN=e.filter(x=>x.date===today()).length;
+  const lastW=w[w.length-1], prevW=w[w.length-2];
+  const delta=lastW&&prevW?((lastW.kg-prevW.kg)>=0?'+':'')+(lastW.kg-prevW.kg).toFixed(1)+' кг':'';
+  const ring=(val,max,label,sub)=>{const p=Math.min(1,max?val/max:0);const c=2*Math.PI*34;
+   return `<div class="ring-box"><svg viewBox="0 0 84 84"><circle class="ring-bg" cx="42" cy="42" r="34"/><circle class="ring-fg" cx="42" cy="42" r="34" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p)}"/></svg><div class="ring-val">${val}</div><div class="ring-label">${label}</div><div class="ring-sub">${sub}</div></div>`;};
+  let bars=''; for(let d=6;d>=0;d--){const dt=new Date(now-d*864e5).toISOString().slice(0,10);
+   const n=e.filter(x=>x.date===dt).length; const day='ВС ПН ВТ СР ЧТ ПТ СБ'.split(' ')[new Date(dt).getDay()];
+   bars+=`<button type="button" class="dash-bar" data-day="${dt}"><i style="height:${8+n*26}px" class="${n?'on':''}"></i><span>${day}</span></button>`;}
+  const nextName=week>=3?'Моя поясница':(e[0]&&/Альфа/.test(e[0].name)?'Бета':(e[0]&&/Бета/.test(e[0].name)?'Гамма':'Альфа'));
+  dash.innerHTML=`
+   <div class="dash-head"><div><p class="eyebrow">TIMER</p><h2>Мой день</h2></div><p class="dash-date">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p></div>
+   <section class="personal dash-hero"><div class="rings">
+     ${ring(e.filter(x=>(now-new Date(x.date))/864e5<7).reduce((s,x)=>s+(x.minutes||0),0),180,'минут','за неделю')}
+     ${ring(week,3,'неделя','цель 3 силовых')}
+     ${ring(lastW?lastW.kg:'—',100,'вес, кг',delta||'нет данных')}
+   </div></section>
+   <div class="bento">
+    <section class="personal bento-card"><h3>Активность недели</h3><div class="dash-bars">${bars}</div>
+      <p class="card-info">${week?week+' трен. за 7 дней':'Первая тренировка ещё впереди'}</p></section>
+    <section class="personal bento-card"><h3>Вес</h3>${lastW?`<p class="big-num">${lastW.kg} <small>кг</small></p><p class="card-info">${delta?'Изменение: '+delta:'Добавь следующее измерение, чтобы увидеть динамику'}</p>`:'<p class="card-info">Пока нет записей веса. Добавь в разделе «Прогресс».</p>'}</section>
+    <section class="personal bento-card"><h3>Программы</h3>${['Моя поясница','Альфа','Бета','Гамма'].map(n=>{const c=e.filter(x=>x.name&&x.name.includes(n)).length;const mx=Math.max(1,...['Моя поясница','Альфа','Бета','Гамма'].map(m=>e.filter(x=>x.name&&x.name.includes(m)).length));return `<p class="dist-row"><span>${n}</span><i><b style="width:${c/mx*100}%"></b></i><strong>${c}</strong></p>`;}).join('')}</section>
+    <section class="personal bento-card"><h3>Последние тренировки</h3>${e.slice(0,5).map(x=>`<p class="recent-row"><strong>${x.name||'Тренировка'}</strong> · ${x.date}${x.minutes?' · '+x.minutes+' мин':''}</p>`).join('')||'<p class="card-info">Первая тренировка ещё впереди</p>'}</section>
+    <section class="personal bento-card next-card"><h3>Следующая тренировка</h3><p class="big-num small">${nextName}</p>
+      <button class="primary wide" id="goTrain" type="button">К тренировкам</button></section>
+   </div>`;
+  const go=document.getElementById('goTrain'); if(go) go.onclick=()=>show('tabTrain');
+  dash.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const day=e.filter(x=>x.date===b.dataset.day);alert(day.length?day.map(x=>x.name).join('\n'):'В этот день тренировок не было');});
+  // Progress stats
+  const names=['Моя поясница','Альфа','Бета','Гамма'];
+  stats.innerHTML='<h3>Статистика программ</h3>'+(e.length?names.map(n=>`<p class="recent-row"><strong>${n}</strong> · ${e.filter(x=>x.name&&x.name.includes(n)).length} раз</p>`).join('')+`<p class="card-info">Всего завершено: ${e.length}</p>`:'<p class="card-info">Здесь появится твоя история активности.</p>');
+ }
+ show(panels[localStorage.getItem('timerTab')]?(localStorage.getItem('timerTab')):'tabHome');
+})();
 
 /* ===== v55 final architecture: Тренировки + Данные ===== */
 (function(){
@@ -535,113 +607,69 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
  show('tabTrain'); // always open on Тренировки
 })();
 
-/* ===== v61: backup + year calendar ===== */
+
+/* ===== v65: year calendar + backup + plus (on working v60 base) ===== */
 (function(){
- const data=document.getElementById('tabHome'); if(!data) return;
- const NAMES={'personal-back-program':'Моя поясница',A:'Альфа',B:'Бета',C:'Гамма'};
- const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const today=()=>new Date().toISOString().slice(0,10);
- // record level changes going forward
- const origSet=Storage.prototype.setItem;
- Storage.prototype.setItem=function(k,v){ origSet.call(this,k,v);
-  if(this===localStorage&&String(k).startsWith('myProgramLevel:')){
-   const pid=String(k).slice(15), level=Number(v); if(!NAMES[pid]||!(level>=1))return;
-   let h=[]; try{h=JSON.parse(localStorage.getItem('levelHistory')||'[]')}catch(_){}
-   const last=h[h.length-1];
-   if(!last||last.program!==pid||last.level!==level||last.date!==today()){h.push({date:today(),program:pid,level});origSet.call(localStorage,'levelHistory',JSON.stringify(h));}
-  }};
- // seed current levels once
- if(!localStorage.getItem('levelHistory')){
-  const seed=Object.keys(NAMES).map(pid=>({date:today(),program:pid,level:Number(localStorage.getItem('myProgramLevel:'+pid)||(pid==='personal-back-program'?2:1))}));
-  origSet.call(localStorage,'levelHistory',JSON.stringify(seed));
- }
- const sec=document.createElement('section'); sec.className='personal year-section';
- const ccard=data.querySelector('.constructor-card');
- if(ccard) ccard.before(sec); else data.appendChild(sec);
- let year=new Date().getFullYear(), selDay=today(), yearOpen=false;
- const entries=()=>{try{return JSON.parse(localStorage.getItem('workoutEntries')||'[]')}catch(_){return[]}};
- function render(){
-  const all=entries().filter(e=>String(e.date).startsWith(year+'-'));
-  const byDay={}; all.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e)});
-  const byProg={}; all.forEach(e=>byProg[e.name]=(byProg[e.name]||0)+1);
-  const mins=all.reduce((a,e)=>a+(e.minutes||0),0);
-  const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-  let cal='';
-  for(let m=0;m<12;m++){
-   const first=new Date(year,m,1), days=new Date(year,m+1,0).getDate(), off=(first.getDay()+6)%7;
-   let cells='<span></span>'.repeat(off);
-   for(let d=1;d<=days;d++){const key=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    cells+=`<button type="button" class="yday${byDay[key]?' done':''}${key===today()?' today':''}${key===selDay?' sel':''}" data-yday="${key}" title="${key}">${byDay[key]?'●':'·'}</button>`;}
-   cal+=`<div class="ymonth"><h4>${months[m]}</h4><div class="ygrid">${cells}</div></div>`;
+ try{
+  const train=document.getElementById('tabTrain'), data=document.getElementById('tabHome');
+  if(!train||!data) return;
+  // remove stray eyebrow line
+  document.querySelectorAll('.eyebrow').forEach(e=>{if(/ДОПОЛНИТЕЛЬНЫЕ ИНСТРУМЕНТЫ/.test(e.textContent))e.remove();});
+  // Train tab: hide empty-custom intro, small plus at bottom
+  const empty=document.getElementById('emptyPlus'); if(empty)empty.style.display='none';
+  let plus=document.getElementById('smallPlus65');
+  if(!plus){plus=document.createElement('button');plus.id='smallPlus65';plus.type='button';plus.className='small-plus65';plus.textContent='+';plus.setAttribute('aria-label','Создать свою тренировку');train.appendChild(plus);}
+  plus.onclick=()=>{const b=document.getElementById('addProgram'); if(b)b.click();};
+  // Year calendar after weight section
+  const weight=data.querySelector('.weight-section');
+  const cal=document.createElement('section'); cal.className='personal year-section'; cal.id='yearSection';
+  let year=new Date().getFullYear();
+  const entries=()=>{try{return JSON.parse(localStorage.getItem('workoutEntries')||'[]')}catch(_){return[]}};
+  function renderCal(){
+    const es=entries(); const byDay={};
+    es.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e);});
+    const months=['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+    const today=new Date().toISOString().slice(0,10);
+    let total=0,mins=0; const per={};
+    es.forEach(e=>{if(e.date&&e.date.startsWith(String(year))){total++;mins+=e.minutes||0;per[e.name]=(per[e.name]||0)+1;}});
+    cal.innerHTML=`<div class="year-head"><button type="button" class="year-nav" data-y="-1" aria-label="Предыдущий год">‹</button><h2>${year}</h2><button type="button" class="year-nav" data-y="1" aria-label="Следующий год">›</button></div>
+    <div class="year-grid">${months.map((mn,m)=>{
+      const days=new Date(year,m+1,0).getDate(); const first=(new Date(year,m,1).getDay()+6)%7;
+      let cells=''; for(let i=0;i<first;i++)cells+='<i class="yd empty"></i>';
+      for(let d=1;d<=days;d++){const key=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        cells+=`<button type="button" class="yd${byDay[key]?' on':''}${key===today?' today':''}" data-day="${key}" aria-label="${key}"></button>`;}
+      return `<div class="ym"><p>${mn}</p><div class="ydays">${cells}</div></div>`;}).join('')}</div>
+    <p class="card-info">Тренировок за год: ${total}${mins?` · ${mins} мин`:''}${Object.keys(per).length?' · '+Object.entries(per).map(([n,c])=>`${n}: ${c}`).join(', '):''}</p>
+    <div id="yearDayDetail" class="history-detail"></div>`;
+    cal.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{year+=Number(b.dataset.y);renderCal();});
+    cal.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{
+      const list=byDay[b.dataset.day]||[]; const det=document.getElementById('yearDayDetail');
+      det.innerHTML=list.length?list.map(e=>`<p><strong>${e.date}</strong> · ${e.name||'Тренировка'}${e.minutes?` · ${e.minutes} мин`:''}</p>`).join(''):`<p>${b.dataset.day} — тренировок не было.</p>`;});
   }
-  const dayList=(byDay[selDay]||[]);
-  const lh=(()=>{try{return JSON.parse(localStorage.getItem('levelHistory')||'[]')}catch(_){return[]}})();
-  const cur=Object.entries(NAMES).map(([pid,n])=>`${n}: уровень ${localStorage.getItem('myProgramLevel:'+pid)||(pid==='personal-back-program'?2:1)}`).join(' · ');
-  sec.innerHTML=`<details class="year-details" ${yearOpen?'open':''}><summary><span>📅 Год тренировок · ${year}</span><small>${all.length} трен.</small></summary><div class="year-body">
-   <div class="period-row"><button type="button" data-y="-1">‹</button><button type="button" class="active-level">${year}</button><button type="button" data-y="1">›</button></div>
-   <p class="card-info">Тренировок за год: <strong>${all.length}</strong>${mins?` · ${mins} мин`:''}</p>
-   ${Object.keys(byProg).length?`<p class="card-info">${Object.entries(byProg).map(([n,c])=>`${esc(n)}: ${c}`).join(' · ')}</p>`:'<p class="card-info">В этом году тренировок пока нет.</p>'}
-   <div class="ycal">${cal}</div>
-   <div class="yday-detail"><h4>${selDay}</h4>${dayList.length?dayList.map(e=>`<p><strong>${esc(e.name)}</strong>${e.minutes?` · ${e.minutes} мин`:''}<br><small>${(e.exercises||[]).map(esc).join(' · ')}</small></p>`).join(''):'<p class="card-info">В этот день тренировок не было.</p>'}</div>
-   <h3>Прогресс уровней</h3><p class="card-info">${cur}</p>
-   ${lh.length?`<div class="weight-history">${lh.slice().reverse().slice(0,30).map(x=>`<p class="recent-row">${x.date} · ${esc(NAMES[x.program]||x.program)} → уровень ${x.level}</p>`).join('')}</div>`:''}
-   </div></details>
-   <h3>Резервная копия</h3>
-   <p class="card-info">Нажми «Сохранить копию» и выбери «Сохранить в Файлы». Если сменишь телефон, нажми «Восстановить из копии» и выбери этот файл. Больше ничего делать не надо.</p>
-   <div class="weight-add"><button class="primary" id="bkExport" type="button">💾 Сохранить копию</button>
-   <label class="primary bk-import">↩ Восстановить из копии<input id="bkFile" type="file" accept="application/json,.json" hidden></label></div>
-   <p class="card-info" id="bkInfo"></p>`;
-  sec.querySelector('.year-details')?.addEventListener('toggle',e=>yearOpen=e.target.open);
-  sec.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{year+=Number(b.dataset.y);render();});
-  sec.querySelectorAll('[data-yday]').forEach(b=>b.onclick=()=>{selDay=b.dataset.yday;render();});
-  sec.querySelector('#bkExport').onclick=async()=>{
-   const store={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);store[k]=localStorage.getItem(k);}
-   const payload=JSON.stringify({app:'Timer',version:62,exportedAt:new Date().toISOString(),data:store},null,2);
-   const file=new File([payload],`timer-backup-${today()}.json`,{type:'application/json'});
-   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Timer — резервная копия'});return;}catch(_){}}
-   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}));a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-  };
-  sec.querySelector('#bkFile').onchange=ev=>{
-   const f=ev.target.files[0]; if(!f)return;
-   f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(_){return alert('Не удалось прочитать файл копии.');}
-    const store=j&&j.data; if(!store||typeof store!=='object')return alert('Это не файл резервной копии Timer.');
-    if(!confirm('Восстановить данные из копии? Текущие история, вес и настройки будут заменены.'))return;
-    Object.entries(store).forEach(([k,v])=>origSet.call(localStorage,k,String(v)));
-    alert('Данные восстановлены. Приложение перезагрузится.'); location.reload();
-   });
-  };
- }
- render();
-})();
-
-document.addEventListener('click',e=>{if(e.target.closest('#emptyPlus'))document.getElementById('addProgram')?.click();});
-
-
-
-/* ===== v64: panels are in index.html; order/fold only ===== */
-(function(){
- const train=document.getElementById('tabTrain'), data=document.getElementById('tabHome');
- if(!train||!data) return;
- const nav=document.querySelector('.bottom-nav');
- const panels={tabTrain:train,tabHome:data};
- function show(id){Object.entries(panels).forEach(([k,p])=>p.classList.toggle('hidden',k!==id));
-  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id)); window.scrollTo({top:0});}
- nav.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
- const plus=document.getElementById('smallPlus64');
- if(plus) plus.onclick=()=>document.getElementById('addProgram')?.click();
- // Данные: weight first, blue year calendar second, rest folded
- const weight=data.querySelector('.weight-section'), year=data.querySelector('.year-section');
- if(weight) data.prepend(weight);
- if(year&&weight) weight.after(year);
- let fold=document.getElementById('dataFold64');
- if(!fold){fold=document.createElement('details');fold.id='dataFold64';fold.className='personal data-fold63';
-  fold.innerHTML='<summary>Конструктор и резервная копия</summary><div class="data-fold-body"></div>';}
- data.appendChild(fold);
- const body=fold.querySelector('.data-fold-body');
- [data.querySelector('.constructor-card'),document.getElementById('workoutsSection'),
-  document.getElementById('exercisesSection'),document.getElementById('workoutList'),
-  document.getElementById('settingsSection')].forEach(e=>{if(e)body.appendChild(e);});
- if(year){[...year.children].forEach(e=>{if(!e.classList.contains('year-details'))body.appendChild(e);});}
- ['progressWidget','historySection','ideasSection','howItWorks'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none';});
- show('tabTrain');
+  renderCal();
+  if(weight) weight.after(cal); else data.prepend(cal);
+  // Backup collapsed after calendar
+  const fold=document.createElement('details'); fold.className='personal'; fold.id='backupFold';
+  fold.innerHTML=`<summary>💾 Резервная копия</summary>
+   <p class="card-info">Сохрани копию в Файлы. На новом телефоне открой Timer и выбери этот файл для восстановления.</p>
+   <button type="button" class="primary wide" id="backupSave">💾 Сохранить копию</button>
+   <button type="button" class="secondary wide" id="backupLoad">↩ Восстановить из копии</button>
+   <input type="file" id="backupFile" accept="application/json,.json" class="hidden">`;
+  cal.after(fold);
+  fold.querySelector('#backupSave').onclick=async()=>{
+    const store={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);store[k]=localStorage.getItem(k);}
+    const blob=new Blob([JSON.stringify({app:'Timer',version:65,date:new Date().toISOString(),store},null,2)],{type:'application/json'});
+    const file=new File([blob],'timer-backup.json',{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Timer — резервная копия'});return;}catch(_){}}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='timer-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);};
+  const fileIn=fold.querySelector('#backupFile');
+  fold.querySelector('#backupLoad').onclick=()=>fileIn.click();
+  fileIn.onchange=()=>{const f=fileIn.files[0]; if(!f)return; const r=new FileReader();
+    r.onload=()=>{try{const obj=JSON.parse(r.result); if(!obj||obj.app!=='Timer'||!obj.store)throw new Error('bad');
+      if(!confirm('Восстановить данные из копии? Текущие история, вес и настройки будут заменены.'))return;
+      Object.entries(obj.store).forEach(([k,v])=>localStorage.setItem(k,String(v)));
+      alert('Данные восстановлены. Приложение перезагрузится.'); location.reload();
+    }catch(_){alert('Это не файл резервной копии Timer.');}};
+    r.readAsText(f);};
+ }catch(err){console.error('v65',err);}
 })();
