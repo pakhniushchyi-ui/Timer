@@ -587,3 +587,10 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 
 /* ===== v66: centred fun heading ===== */
 #tabTrain .tab-title{text-align:center;font-family:ui-rounded,"SF Pro Rounded","Avenir Next Rounded","Trebuchet MS",system-ui,sans-serif;font-size:1.55rem;font-weight:800;letter-spacing:.02em;margin:8px 2px 12px;background:linear-gradient(92deg,#f3d98b 0%,#d4b26a 38%,#c9a7ff 78%,#9d7bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 10px rgba(157,123,255,.35))}
+
+/* ===== v67: no empty scroll beyond content ===== */
+html,body{overscroll-behavior-y:none}
+body{padding-bottom:0!important;min-height:0}
+body:not(.timer-open) .app{min-height:0!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+.small-plus65{margin-bottom:6px}
+#tabTrain>*:last-child,#tabHome>*:last-child{margin-bottom:0}
