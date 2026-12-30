@@ -141,7 +141,7 @@ function renderTemplates(){ $('templateList').innerHTML=templates.map((t,i)=>`<a
 function historyDates(){ return JSON.parse(localStorage.getItem('workoutHistory')||'[]'); }
 function renderHistory(){ const dates=new Set(historyDates()); const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс']; const now=new Date(); const monday=new Date(now); monday.setDate(now.getDate()-((now.getDay()+6)%7)); let done=0; $('weekDots').innerHTML=days.map((d,i)=>{ const date=new Date(monday); date.setDate(monday.getDate()+i); const key=date.toISOString().slice(0,10); const hit=dates.has(key); if(hit)done++; return `<button type="button" class="week-day${hit?' done':''}${key===now.toISOString().slice(0,10)?' today':''}" data-day="${key}"><span>${d}</span><small>${date.getDate()}</small><i>${hit?'✓':'·'}</i></button>`; }).join(''); let streak=0; const cursor=new Date(); while(dates.has(cursor.toISOString().slice(0,10))){streak++;cursor.setDate(cursor.getDate()-1);} $('historyText').textContent=done?`На этой неделе тренировок: ${done}${streak>1?` · серия ${streak} дн.`:''}. Так держать!`:'Пока пусто. Первая тренировка — сегодня?'; }
 function historyEntries(){ return JSON.parse(localStorage.getItem('workoutEntries')||'[]'); }
-function recordHistory(){ const dates=historyDates(); const key=new Date().toISOString().slice(0,10); if(!dates.includes(key)){dates.push(key);localStorage.setItem('workoutHistory',JSON.stringify(dates));} const entries=historyEntries(); entries.unshift({date:key,name:currentProgramName,minutes:workoutStartedAt?Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)):null,exercises:programQueue.map((e)=>e.exercise)}); localStorage.setItem('workoutEntries',JSON.stringify(entries.slice(0,100))); renderHistory(); }
+function recordHistory(){ const dates=historyDates(); const key=new Date().toISOString().slice(0,10); if(!dates.includes(key)){dates.push(key);localStorage.setItem('workoutHistory',JSON.stringify(dates));} const entries=historyEntries(); entries.unshift({date:key,name:currentProgramName,minutes:workoutStartedAt?Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)):null,exercises:programQueue.map((e)=>e.exercise)}); localStorage.setItem('workoutEntries',JSON.stringify(entries)); renderHistory(); }
 function showHistoryDay(key){ const entries=historyEntries().filter((e)=>e.date===key); $('historyDetail').innerHTML=entries.length?entries.map((e)=>`<p><strong>${escapeHtml(e.name)}</strong><br>${e.exercises.map(escapeHtml).join(' · ')}</p>`).join(''):'<p>В этот день тренировок не было.</p>'; }
 function startQueue(list,name){ programQueue=structuredClone(list); programIndex=0; currentProgramName=name; workoutStartedAt=Date.now(); $('finishPanel').classList.add('hidden'); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.remove('hidden')); timer={id:'program',settings:structuredClone(programQueue[0]),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false}; ensureAudio(); show('timerView'); requestWakeLock(); if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue(`Начинаем: ${name}. Подготовка`)); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start'); timer.interval=setInterval(tick,200); updateTimer(); }
 async function shareResult(){ const minutes=Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)); const canvas=document.createElement('canvas'); canvas.width=1080; canvas.height=1920; const c=canvas.getContext('2d'); const g=c.createLinearGradient(0,0,1080,1920); g.addColorStop(0,'#0a1430'); g.addColorStop(.55,'#16264d'); g.addColorStop(1,'#3a2b3f'); c.fillStyle=g; c.fillRect(0,0,1080,1920); c.fillStyle='rgba(255,190,120,.5)'; for(let i=0;i<70;i++){c.beginPath();c.arc(Math.random()*1080,Math.random()*1920,3+Math.random()*16,0,7);c.fill();} c.fillStyle='#fff'; c.textAlign='center'; c.font='800 58px system-ui'; c.fillText('Timer 🎅',540,300); c.font='700 72px system-ui'; c.fillText('ТРЕНИРОВКА',540,620); c.fillText('ВЫПОЛНЕНА',540,710); c.font='600 60px system-ui'; c.fillText(currentProgramName,540,880); c.font='500 52px system-ui'; c.fillText(`${minutes} мин · ${programQueue.length} упражнений`,540,1010); c.font='500 44px system-ui'; c.fillText(new Date().toLocaleDateString('ru-RU'),540,1140); c.font='700 54px system-ui'; c.fillText('Отличная работа!',540,1420); const blob=await new Promise((r)=>canvas.toBlob(r,'image/png')); const file=new File([blob],'timer-result.png',{type:'image/png'}); if(navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file],title:'Моя тренировка'}); else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='timer-result.png'; a.click(); } }
@@ -605,4 +605,81 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
  }
  renderWeight();
  show('tabTrain'); // always open on Тренировки
+})();
+
+/* ===== v61: backup + year calendar ===== */
+(function(){
+ const data=document.getElementById('tabHome'); if(!data) return;
+ const NAMES={'personal-back-program':'Моя поясница',A:'Альфа',B:'Бета',C:'Гамма'};
+ const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const today=()=>new Date().toISOString().slice(0,10);
+ // record level changes going forward
+ const origSet=Storage.prototype.setItem;
+ Storage.prototype.setItem=function(k,v){ origSet.call(this,k,v);
+  if(this===localStorage&&String(k).startsWith('myProgramLevel:')){
+   const pid=String(k).slice(15), level=Number(v); if(!NAMES[pid]||!(level>=1))return;
+   let h=[]; try{h=JSON.parse(localStorage.getItem('levelHistory')||'[]')}catch(_){}
+   const last=h[h.length-1];
+   if(!last||last.program!==pid||last.level!==level||last.date!==today()){h.push({date:today(),program:pid,level});origSet.call(localStorage,'levelHistory',JSON.stringify(h));}
+  }};
+ // seed current levels once
+ if(!localStorage.getItem('levelHistory')){
+  const seed=Object.keys(NAMES).map(pid=>({date:today(),program:pid,level:Number(localStorage.getItem('myProgramLevel:'+pid)||(pid==='personal-back-program'?2:1))}));
+  origSet.call(localStorage,'levelHistory',JSON.stringify(seed));
+ }
+ const sec=document.createElement('section'); sec.className='personal year-section';
+ const ccard=data.querySelector('.constructor-card');
+ if(ccard) ccard.before(sec); else data.appendChild(sec);
+ let year=new Date().getFullYear(), selDay=today();
+ const entries=()=>{try{return JSON.parse(localStorage.getItem('workoutEntries')||'[]')}catch(_){return[]}};
+ function render(){
+  const all=entries().filter(e=>String(e.date).startsWith(year+'-'));
+  const byDay={}; all.forEach(e=>{(byDay[e.date]=byDay[e.date]||[]).push(e)});
+  const byProg={}; all.forEach(e=>byProg[e.name]=(byProg[e.name]||0)+1);
+  const mins=all.reduce((a,e)=>a+(e.minutes||0),0);
+  const months=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  let cal='';
+  for(let m=0;m<12;m++){
+   const first=new Date(year,m,1), days=new Date(year,m+1,0).getDate(), off=(first.getDay()+6)%7;
+   let cells='<span></span>'.repeat(off);
+   for(let d=1;d<=days;d++){const key=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    cells+=`<button type="button" class="yday${byDay[key]?' done':''}${key===today()?' today':''}${key===selDay?' sel':''}" data-yday="${key}">${d}</button>`;}
+   cal+=`<div class="ymonth"><h4>${months[m]}</h4><div class="ygrid">${cells}</div></div>`;
+  }
+  const dayList=(byDay[selDay]||[]);
+  const lh=(()=>{try{return JSON.parse(localStorage.getItem('levelHistory')||'[]')}catch(_){return[]}})();
+  const cur=Object.entries(NAMES).map(([pid,n])=>`${n}: уровень ${localStorage.getItem('myProgramLevel:'+pid)||(pid==='personal-back-program'?2:1)}`).join(' · ');
+  sec.innerHTML=`<p class="eyebrow">КАЛЕНДАРЬ</p><h2>Год тренировок</h2>
+   <div class="period-row"><button type="button" data-y="-1">‹</button><button type="button" class="active-level">${year}</button><button type="button" data-y="1">›</button></div>
+   <p class="card-info">Тренировок за год: <strong>${all.length}</strong>${mins?` · ${mins} мин`:''}</p>
+   ${Object.keys(byProg).length?`<p class="card-info">${Object.entries(byProg).map(([n,c])=>`${esc(n)}: ${c}`).join(' · ')}</p>`:'<p class="card-info">В этом году тренировок пока нет.</p>'}
+   <div class="ycal">${cal}</div>
+   <div class="yday-detail"><h4>${selDay}</h4>${dayList.length?dayList.map(e=>`<p><strong>${esc(e.name)}</strong>${e.minutes?` · ${e.minutes} мин`:''}<br><small>${(e.exercises||[]).map(esc).join(' · ')}</small></p>`).join(''):'<p class="card-info">В этот день тренировок не было.</p>'}</div>
+   <h3>Прогресс уровней</h3><p class="card-info">${cur}</p>
+   ${lh.length?`<div class="weight-history">${lh.slice().reverse().slice(0,30).map(x=>`<p class="recent-row">${x.date} · ${esc(NAMES[x.program]||x.program)} → уровень ${x.level}</p>`).join('')}</div>`:''}
+   <h3>Резервная копия</h3>
+   <p class="card-info">История, вес, настройки, уровни и свои тренировки одним файлом. Сохрани его — восстановишь на новом телефоне.</p>
+   <div class="weight-add"><button class="primary" id="bkExport" type="button">⬇ Экспорт данных</button>
+   <label class="primary bk-import">⬆ Импорт<input id="bkFile" type="file" accept="application/json,.json" hidden></label></div>
+   <p class="card-info" id="bkInfo"></p>`;
+  sec.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{year+=Number(b.dataset.y);render();});
+  sec.querySelectorAll('[data-yday]').forEach(b=>b.onclick=()=>{selDay=b.dataset.yday;render();});
+  sec.querySelector('#bkExport').onclick=async()=>{
+   const store={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);store[k]=localStorage.getItem(k);}
+   const payload=JSON.stringify({app:'Timer',version:61,exportedAt:new Date().toISOString(),data:store},null,2);
+   const file=new File([payload],`timer-backup-${today()}.json`,{type:'application/json'});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Timer — резервная копия'});return;}catch(_){}}
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}));a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  };
+  sec.querySelector('#bkFile').onchange=ev=>{
+   const f=ev.target.files[0]; if(!f)return;
+   f.text().then(t=>{let j;try{j=JSON.parse(t)}catch(_){return alert('Не удалось прочитать файл копии.');}
+    const store=j&&j.data; if(!store||typeof store!=='object')return alert('Это не файл резервной копии Timer.');
+    if(!confirm('Восстановить данные из копии? Текущие история, вес и настройки будут заменены.'))return;
+    Object.entries(store).forEach(([k,v])=>origSet.call(localStorage,k,String(v)));
+    alert('Данные восстановлены. Приложение перезагрузится.'); location.reload();
+   });
+  };
+ }
+ render();
 })();
