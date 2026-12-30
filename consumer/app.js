@@ -179,7 +179,7 @@ function renderLibrary() {
 }
 function programMinutes(list) { return Math.ceil(list.reduce((sum,s)=>sum+s.prep+s.sets*(s.cycles*s.work+Math.max(0,s.cycles-1)*s.shortRest)+Math.max(0,s.sets-1)*s.longRest,0)/60); }
 function renderPrograms() {
-  $('programList').innerHTML=programs.length ? programs.map((item)=>`<article class="workout-card"><h2 class="card-title">${escapeHtml(item.name)}</h2><p class="card-info">${item.exercises.length} упражнений · около ${programMinutes(item.exercises)} мин</p><div class="card-actions"><button class="play" data-paction="play" data-id="${item.id}">▶ Начать</button><button class="edit" data-paction="edit" data-id="${item.id}">Изменить</button><button class="edit" data-paction="copy" data-id="${item.id}">Копия</button><button class="delete" data-paction="delete" data-id="${item.id}">Удалить</button></div></article>`).join('') : '<p class="intro">Пока пусто. Нажми +, чтобы собрать первую тренировку.</p>';
+  $('programList').innerHTML=programs.length ? programs.map((item)=>`<article class="workout-card"><h2 class="card-title">${escapeHtml(item.name)}</h2><p class="card-info">${item.exercises.length} упражнений · около ${programMinutes(item.exercises)} мин</p><div class="card-actions"><button class="play" data-paction="play" data-id="${item.id}">▶ Начать</button><button class="edit" data-paction="edit" data-id="${item.id}">Изменить</button><button class="edit" data-paction="copy" data-id="${item.id}">Копия</button><button class="delete" data-paction="delete" data-id="${item.id}">Удалить</button></div></article>`).join('') : '<button type="button" class="intro empty-plus" id="emptyPlus">Пока пусто. Нажми +, чтобы собрать первую тренировку.</button>';
 }
 function renderProgramDraft() {
   $('programExercises').innerHTML=programDraft.map((s,i)=>`<fieldset class="program-exercise"><legend>${i+1}. ${escapeHtml(s.exercise || 'Упражнение')}</legend>
@@ -419,7 +419,7 @@ function renderProgressModule(){
   let cells=''; const wd=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(d=>`<span class="cal-wd">${d}</span>`).join('');
   for(let i=0;i<startOffset;i++)cells+='<span></span>';
   for(let d=1;d<=daysIn;d++){const key=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    cells+=`<button type="button" class="cal-day${dates.has(key)?' done':''}${y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate()?' today':''}" data-cal="${key}">${d}</button>`;}
+    cells+=`<button type="button" class="cal-day${dates.has(key)?' done':''}${y===now.getFullYear()&&m===now.getMonth()&&d===now.getDate()?' today':''}" data-cal="${key}" title="${key}">${byDay[key]?'●':'·'}</button>`;}
   const monthName=view.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
   // weekly activity last 8 weeks
   let bars=''; for(let w=7;w>=0;w--){const end=Date.now()-w*7*864e5,start=end-7*864e5;
@@ -630,7 +630,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
  const sec=document.createElement('section'); sec.className='personal year-section';
  const ccard=data.querySelector('.constructor-card');
  if(ccard) ccard.before(sec); else data.appendChild(sec);
- let year=new Date().getFullYear(), selDay=today();
+ let year=new Date().getFullYear(), selDay=today(), yearOpen=false;
  const entries=()=>{try{return JSON.parse(localStorage.getItem('workoutEntries')||'[]')}catch(_){return[]}};
  function render(){
   const all=entries().filter(e=>String(e.date).startsWith(year+'-'));
@@ -643,13 +643,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
    const first=new Date(year,m,1), days=new Date(year,m+1,0).getDate(), off=(first.getDay()+6)%7;
    let cells='<span></span>'.repeat(off);
    for(let d=1;d<=days;d++){const key=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    cells+=`<button type="button" class="yday${byDay[key]?' done':''}${key===today()?' today':''}${key===selDay?' sel':''}" data-yday="${key}">${d}</button>`;}
+    cells+=`<button type="button" class="yday${byDay[key]?' done':''}${key===today()?' today':''}${key===selDay?' sel':''}" data-yday="${key}" title="${key}">${byDay[key]?'●':'·'}</button>`;}
    cal+=`<div class="ymonth"><h4>${months[m]}</h4><div class="ygrid">${cells}</div></div>`;
   }
   const dayList=(byDay[selDay]||[]);
   const lh=(()=>{try{return JSON.parse(localStorage.getItem('levelHistory')||'[]')}catch(_){return[]}})();
   const cur=Object.entries(NAMES).map(([pid,n])=>`${n}: уровень ${localStorage.getItem('myProgramLevel:'+pid)||(pid==='personal-back-program'?2:1)}`).join(' · ');
-  sec.innerHTML=`<p class="eyebrow">КАЛЕНДАРЬ</p><h2>Год тренировок</h2>
+  sec.innerHTML=`<details class="year-details" ${yearOpen?'open':''}><summary><span>📅 Год тренировок · ${year}</span><small>${all.length} трен.</small></summary><div class="year-body">
    <div class="period-row"><button type="button" data-y="-1">‹</button><button type="button" class="active-level">${year}</button><button type="button" data-y="1">›</button></div>
    <p class="card-info">Тренировок за год: <strong>${all.length}</strong>${mins?` · ${mins} мин`:''}</p>
    ${Object.keys(byProg).length?`<p class="card-info">${Object.entries(byProg).map(([n,c])=>`${esc(n)}: ${c}`).join(' · ')}</p>`:'<p class="card-info">В этом году тренировок пока нет.</p>'}
@@ -657,16 +657,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
    <div class="yday-detail"><h4>${selDay}</h4>${dayList.length?dayList.map(e=>`<p><strong>${esc(e.name)}</strong>${e.minutes?` · ${e.minutes} мин`:''}<br><small>${(e.exercises||[]).map(esc).join(' · ')}</small></p>`).join(''):'<p class="card-info">В этот день тренировок не было.</p>'}</div>
    <h3>Прогресс уровней</h3><p class="card-info">${cur}</p>
    ${lh.length?`<div class="weight-history">${lh.slice().reverse().slice(0,30).map(x=>`<p class="recent-row">${x.date} · ${esc(NAMES[x.program]||x.program)} → уровень ${x.level}</p>`).join('')}</div>`:''}
+   </div></details>
    <h3>Резервная копия</h3>
-   <p class="card-info">История, вес, настройки, уровни и свои тренировки одним файлом. Сохрани его — восстановишь на новом телефоне.</p>
-   <div class="weight-add"><button class="primary" id="bkExport" type="button">⬇ Экспорт данных</button>
-   <label class="primary bk-import">⬆ Импорт<input id="bkFile" type="file" accept="application/json,.json" hidden></label></div>
+   <p class="card-info">Нажми «Сохранить копию» и выбери «Сохранить в Файлы». Если сменишь телефон, нажми «Восстановить из копии» и выбери этот файл. Больше ничего делать не надо.</p>
+   <div class="weight-add"><button class="primary" id="bkExport" type="button">💾 Сохранить копию</button>
+   <label class="primary bk-import">↩ Восстановить из копии<input id="bkFile" type="file" accept="application/json,.json" hidden></label></div>
    <p class="card-info" id="bkInfo"></p>`;
+  sec.querySelector('.year-details')?.addEventListener('toggle',e=>yearOpen=e.target.open);
   sec.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{year+=Number(b.dataset.y);render();});
   sec.querySelectorAll('[data-yday]').forEach(b=>b.onclick=()=>{selDay=b.dataset.yday;render();});
   sec.querySelector('#bkExport').onclick=async()=>{
    const store={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);store[k]=localStorage.getItem(k);}
-   const payload=JSON.stringify({app:'Timer',version:61,exportedAt:new Date().toISOString(),data:store},null,2);
+   const payload=JSON.stringify({app:'Timer',version:62,exportedAt:new Date().toISOString(),data:store},null,2);
    const file=new File([payload],`timer-backup-${today()}.json`,{type:'application/json'});
    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Timer — резервная копия'});return;}catch(_){}}
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}));a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -683,3 +685,5 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
  }
  render();
 })();
+
+document.addEventListener('click',e=>{if(e.target.closest('#emptyPlus'))document.getElementById('addProgram')?.click();});

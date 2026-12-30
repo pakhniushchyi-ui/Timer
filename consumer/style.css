@@ -579,3 +579,16 @@ body:has(#timerView:not(.hidden)) .bottom-nav,body:has(#editorView:not(.hidden))
 .yday.sel{box-shadow:0 0 0 2px #ffb066}
 .yday-detail{margin:10px 0}
 .bk-import{display:inline-flex;align-items:center;cursor:pointer}
+
+/* v62 year dots one screen */
+.year-details>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:18px;padding:6px 0;list-style:none}
+.year-details>summary::-webkit-details-marker{display:none}
+.year-details>summary small{opacity:.7;font-weight:500}
+.ycal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;margin:10px 0}
+.ymonth h4{margin:0 0 4px;font-size:11px;opacity:.75;text-transform:uppercase;letter-spacing:.04em}
+.ygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.yday{aspect-ratio:1;font-size:9px;line-height:1;color:rgba(255,255,255,.28)}
+.yday.done{background:transparent;color:#ffb066;font-size:12px}
+.yday.today{outline:1px solid rgba(255,255,255,.6);border-radius:50%}
+.yday.sel{box-shadow:0 0 0 2px #ffb066;border-radius:50%}
+.empty-plus{width:100%;text-align:left;background:transparent;border:0;color:inherit;cursor:pointer;font:inherit}
