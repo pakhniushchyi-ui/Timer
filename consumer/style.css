@@ -594,3 +594,8 @@ body{padding-bottom:0!important;min-height:0}
 body:not(.timer-open) .app{min-height:0!important;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 .small-plus65{margin-bottom:6px}
 #tabTrain>*:last-child,#tabHome>*:last-child{margin-bottom:0}
+
+/* v70 final: stone T logo, no Santa */
+.logo{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 8px}
+.logo img.logo-stone{width:54px;height:54px;max-width:none;max-height:none!important;border-radius:15px;object-fit:cover;filter:drop-shadow(0 0 14px rgba(80,255,120,.35))}
+.logo-word70{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:2.2rem;font-weight:800;letter-spacing:.01em;background:linear-gradient(92deg,#e8f5e9,#7dff9a 55%,#2fbf5a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}

@@ -553,12 +553,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
  const pl=document.getElementById('programList'); if(pl)train.appendChild(pl);
  // Data tab: weight chart + history + constructor
  const wsec=document.createElement('section'); wsec.className='personal weight-section'; data.prepend(wsec);
- const ccard=document.createElement('section'); ccard.className='personal constructor-card';
- ccard.innerHTML='<h3>Создать свою тренировку</h3><p class="card-info">Собери программу из своих упражнений: подходы, повторы, вес и отдых.</p><button class="primary wide" id="createOwn" type="button">+ Создать тренировку</button>';
- wsec.after(ccard);
  ['workoutsSection','exercisesSection','workoutList','settingsSection'].forEach(id=>{const e=document.getElementById(id); if(e)data.appendChild(e);});
  const ws=document.getElementById('workoutsSection'); if(ws)ws.style.display='none';
- document.getElementById('createOwn').onclick=()=>document.getElementById('addProgram')?.click();
  let period='all';
  const fmt=d=>new Date(d+'T12:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'});
  const getW=()=>{try{return JSON.parse(localStorage.getItem('weightLog')||'[]').slice().sort((a,b)=>a.date<b.date?-1:1)}catch(_){return[]}};
