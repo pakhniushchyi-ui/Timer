@@ -599,3 +599,8 @@ body:not(.timer-open) .app{min-height:0!important;padding-bottom:calc(84px + env
 .logo{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 8px}
 .logo img.logo-stone{width:54px;height:54px;max-width:none;max-height:none!important;border-radius:15px;object-fit:cover;filter:drop-shadow(0 0 14px rgba(80,255,120,.35))}
 .logo-word70{font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;font-size:2.2rem;font-weight:800;letter-spacing:.01em;background:linear-gradient(92deg,#e8f5e9,#7dff9a 55%,#2fbf5a);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+.weight-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weight-row-text{min-width:0}
+.weight-row-btns{display:flex;gap:6px;flex-shrink:0;margin-left:auto}
+.weight-row .wmini{margin-left:0;padding:4px 8px;font-size:13px}
