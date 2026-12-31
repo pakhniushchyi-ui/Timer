@@ -588,7 +588,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
    <input id="wDate" type="date" value="${new Date().toISOString().slice(0,10)}">
    <button class="primary" id="wAdd" type="button">+ Записать вес</button></div>
    <div class="weight-history">${all.slice().reverse().map((x,i)=>{const idx=all.length-1-i;const p=all[idx-1];const d=p?((x.kg-p.kg)>=0?'+':'')+(x.kg-p.kg).toFixed(1)+' кг':'первое измерение';
-    return `<p class="recent-row weight-row"><span class="weight-row-text"><strong>${fmt(x.date)}</strong> · ${x.kg} кг · ${d}</span><span class="weight-row-btns"><button type="button" class="wmini" data-wedit="${idx}">Изм.</button><button type="button" class="wmini" data-wdel="${idx}">Удалить</button></span></p>`}).join('')}</div>`;
+    return `<p class="recent-row weight-row"><span class="weight-row-text"><strong>${fmt(x.date)}</strong> · ${x.kg} кг · ${d}</span><span class="weight-row-btns"><button type="button" class="wmini" data-wedit="${idx}">Изменить</button><button type="button" class="wmini" data-wdel="${idx}">Удалить</button></span></p>`}).join('')}</div>`;
   wsec.querySelectorAll('[data-period]').forEach(b=>b.onclick=()=>{period=b.dataset.period;renderWeight();});
   wsec.querySelectorAll('.wpoint').forEach(c=>c.onclick=()=>{const x=w[Number(c.dataset.wi)];const i=document.getElementById('wPointInfo');if(i)i.textContent=`${fmt(x.date)} — ${x.kg} кг`;});
   document.getElementById('wAdd').onclick=()=>{const kg=Number(document.getElementById('wKg').value);const date=document.getElementById('wDate').value;
