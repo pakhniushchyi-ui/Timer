@@ -252,11 +252,9 @@ function tone(frequency, delay=0, duration=.16, volume=.12) { const v=coachSetti
   if(delay>0) setTimeout(play,delay*1000); else play();
 }
 function soundCue(kind) {
-  if(kind==='countUp') return; // отдельные пипы 3-2-1 звучат в tick()
-  if(kind==='start') { tone(880,0,.16,.3); tone(1320,.17,.28,.34); }
-  else if(kind==='stop') { tone(660,0,.18,.3); tone(440,.19,.3,.32); }
-  else if(kind==='ready') { tone(740,0,.16,.28); tone(740,.22,.16,.28); }
-  else if(kind==='final') { tone(660,0,.18,.3); tone(880,.18,.18,.3); tone(1320,.36,.36,.34); }
+  // v77: no beeps at rest/set start — they clashed with voice.
+  // Only 3-2-1 countdown tones in tick() (before work end / before next exercise).
+  return;
 }
 function voice(text, sound='none') {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
