@@ -215,7 +215,7 @@ function updateTimer() {
   $('barFill').style.width=`${timer.duration ? Math.max(0,Math.min(100,100*(timer.duration-timer.remaining)/timer.duration)) : 100}%`;
   $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; document.body.dataset.phase=timer.phase; $('nextUp').textContent=programQueue.length && programIndex<programQueue.length-1 ? `Далее: ${programQueue[programIndex+1].exercise}` : (programQueue.length ? 'Это последнее упражнение' : ''); $('pause').textContent=timer.running?'Пауза':'Продолжить';
 }
-function ensureAudio() {
+function ensureAudio() { if(typeof unlockSignals==='function' && !window.__sigUnlocking){window.__sigUnlocking=true; try{unlockSignals();}catch(e){} window.__sigUnlocking=false;}
   try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   const Audio=window.AudioContext || window.webkitAudioContext;
   if(!Audio) return null;
@@ -240,9 +240,15 @@ function toneWav(freq,duration,volume){
   for(let i=0;i<n;i++){const t=i/rate,env=Math.min(1,t/.015)*Math.exp(-3*t/duration);const tri=2/Math.PI*Math.asin(Math.sin(2*Math.PI*freq*t));v.setInt16(44+i*2,Math.max(-1,Math.min(1,tri*env*volume))*32767,true);}
   return toneCache[key]=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
 }
+let signalAudio=null, signalUnlocked=false;
+function unlockSignals(){ try{ if(!signalAudio){signalAudio=new Audio(toneWav(880,.05,.01)); signalAudio.preload='auto'; signalAudio.setAttribute('playsinline','');} if(!signalUnlocked){signalAudio.muted=true; const p=signalAudio.play(); if(p&&p.then)p.then(()=>{signalAudio.pause();signalAudio.currentTime=0;signalAudio.muted=false;signalUnlocked=true;}).catch(()=>{signalAudio.muted=false;}); else signalUnlocked=true;} }catch(e){} ensureAudio(); }
+document.addEventListener('pointerdown',unlockSignals,{capture:true});
+document.addEventListener('touchend',unlockSignals,{capture:true});
 function tone(frequency, delay=0, duration=.16, volume=.12) { const v=coachSettings().volume; volume*=Math.max(v,.55); if(v<=0) return;
-  ensureAudio();
-  const play=()=>{ try{ const a=new Audio(toneWav(frequency,duration,Math.min(1,volume*2.2))); a.volume=1; const p=a.play(); if(p&&p.catch)p.catch(()=>{}); }catch(e){} };
+  const play=()=>{ let played=false;
+    try{ const ctx=ensureAudio(); if(ctx&&ctx.state==='running'){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.value=frequency; const t=ctx.currentTime; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(Math.min(1,volume*2.4),t+.015); g.gain.exponentialRampToValueAtTime(.001,t+duration); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+duration+.05); played=true; } }catch(e){}
+    try{ if(!signalAudio) unlockSignals(); if(signalAudio){ signalAudio.pause(); signalAudio.src=toneWav(frequency,duration,Math.min(1,volume*2.2)); signalAudio.volume=1; signalAudio.muted=false; const p=signalAudio.play(); if(p&&p.catch)p.catch(()=>{}); } }catch(e){}
+  };
   if(delay>0) setTimeout(play,delay*1000); else play();
 }
 function soundCue(kind) {
