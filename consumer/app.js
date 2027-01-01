@@ -8,7 +8,7 @@ let audioContext = null;
 
 const personalProgram = [
   { exercise:'Птица-собака', note:'Встань на четвереньки. Противоположные рука и нога вперёд и назад, задержка 10 секунд. Всего 6 раз на каждую сторону.', restCue:'Меняем сторону', prep:30, work:10, shortRest:3, cycles:12, longRest:0, sets:1, voice:true },
-  { exercise:'Касания пяток лёжа', note:'Ляг на спину, колени согнуты. Голову, лопатки и грудь чуть приподними. Касайся пяток в ритме сигналов: лево, право, по 15 раз на сторону.', prep:30, work:60, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
+  { exercise:'Касания пяток лёжа', note:'Ляг на спину, колени согнуты. Голову, лопатки и грудь чуть приподними. Касайся пяток в ритме сигналов: лево, право, по 15 раз на сторону.', prep:30, work:40, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
   { exercise:'Мёртвый жук с касанием пяткой', note:'Ляг на спину, ноги согнуты под прямым углом. Голову и лопатки чуть приподними. В ритме сигналов опускай пятку к полу, по 15 раз на сторону. Поясница прижата к полу.', prep:30, work:70, shortRest:0, cycles:1, longRest:30, sets:3, voice:true, rhythm:2 },
   { exercise:'Глубокие приседания с гантелью', note:'Встань и возьми одну гантель 5 килограммов у груди. 10 глубоких приседаний, медленно, без отскока внизу.', prep:40, work:45, shortRest:0, cycles:1, longRest:60, sets:2, voice:true },
   { exercise:'Румынская тяга с гантелями', note:'Возьми две гантели по 5 килограммов. Колени чуть согнуты, таз назад, гантели вдоль ног вниз. 10 повторений.', prep:35, work:45, shortRest:0, cycles:1, longRest:45, sets:2, voice:true },
@@ -25,7 +25,7 @@ const BACK_ID='personal-back-program';
 // Per level: [sets, reps, workSec, kg] ; reps = per side where applicable, kg null = no weight
 const backLevels=[
  [[1,5,8,null],[1,6,10,null],[1,6,12,null],[1,6,14,null],[1,6,15,null]],
- [[2,12,48,null],[3,15,60,null],[3,16,64,null],[3,17,68,null],[3,18,72,null]],
+ [[2,12,28,null],[3,15,40,null],[3,16,44,null],[3,17,48,null],[3,18,52,null]],
  [[2,12,58,null],[3,15,70,null],[3,16,74,null],[3,17,78,null],[3,18,82,null]],
  [[2,8,36,0],[2,10,45,5],[2,11,50,5],[2,12,54,5],[2,12,54,6]],
  [[2,8,36,3],[2,10,45,5],[2,11,50,5],[2,12,54,5],[2,12,54,6]],
@@ -216,6 +216,7 @@ function updateTimer() {
   $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; document.body.dataset.phase=timer.phase; $('nextUp').textContent=programQueue.length && programIndex<programQueue.length-1 ? `Далее: ${programQueue[programIndex+1].exercise}` : (programQueue.length ? 'Это последнее упражнение' : ''); $('pause').textContent=timer.running?'Пауза':'Продолжить';
 }
 function ensureAudio() {
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
   const Audio=window.AudioContext || window.webkitAudioContext;
   if(!Audio) return null;
   if(!audioContext || audioContext.state==='closed') audioContext=new Audio();
@@ -228,24 +229,21 @@ function audioWatchdog(){ const now=Date.now(); if(now-lastAudioCheck<1500) retu
   if(timer.running && !wakeLock) requestWakeLock();
 }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && timer.running){ ensureAudio(); requestWakeLock(); } });
+const toneCache={};
+function toneWav(freq,duration,volume){
+  const key=freq+'|'+duration+'|'+volume.toFixed(2);
+  if(toneCache[key]) return toneCache[key];
+  const rate=22050,n=Math.floor(rate*duration),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+  const wstr=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));};
+  wstr(0,'RIFF');v.setUint32(4,36+n*2,true);wstr(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);wstr(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const t=i/rate,env=Math.min(1,t/.015)*Math.exp(-3*t/duration);const tri=2/Math.PI*Math.asin(Math.sin(2*Math.PI*freq*t));v.setInt16(44+i*2,Math.max(-1,Math.min(1,tri*env*volume))*32767,true);}
+  return toneCache[key]=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
 function tone(frequency, delay=0, duration=.16, volume=.12) { const v=coachSettings().volume; volume*=Math.max(v,.55); if(v<=0) return;
-  const schedule=(context)=>{
-    const start=context.currentTime+delay;
-    const oscillator=context.createOscillator(), gain=context.createGain();
-    oscillator.type='triangle'; oscillator.frequency.setValueAtTime(frequency,start);
-    gain.gain.setValueAtTime(.0001,start);
-    gain.gain.exponentialRampToValueAtTime(volume,start+.015);
-    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(start); oscillator.stop(start+duration+.02);
-  };
-  let context=ensureAudio(); if(!context) return;
-  if(context.state==='running'){ schedule(context); return; }
-  // iOS can leave the context 'interrupted' mid-workout (voice, lock, call):
-  // resume first, then schedule; if resume fails, rebuild the context once.
-  const p=context.resume();
-  if(p&&p.then){ p.then(()=>schedule(context)).catch(()=>{ try{context.close();}catch(e){} audioContext=null; const c2=ensureAudio(); if(c2){ const p2=c2.resume(); if(p2&&p2.then)p2.then(()=>schedule(c2)).catch(()=>{}); else schedule(c2);} }); }
-  else schedule(context);
+  ensureAudio();
+  const play=()=>{ try{ const a=new Audio(toneWav(frequency,duration,Math.min(1,volume*2.2))); a.volume=1; const p=a.play(); if(p&&p.catch)p.catch(()=>{}); }catch(e){} };
+  if(delay>0) setTimeout(play,delay*1000); else play();
 }
 function soundCue(kind) {
   if(kind==='countUp') return; // отдельные пипы 3-2-1 звучат в tick()
@@ -260,7 +258,7 @@ function voice(text, sound='none') {
   if(timer.settings?.voice && coachSettings().mode!=='off' && 'speechSynthesis' in window) { speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ru-RU'; utterance.rate=.92; const voices=speechSynthesis.getVoices().filter((v)=>v.lang && v.lang.toLowerCase().startsWith('ru')); const preferred=['Milena','Katya','Elena','Irina','Google русский','Yuri']; const russian=preferred.map((name)=>voices.find((v)=>v.name.includes(name))).find(Boolean) || voices.find((v)=>/enhanced|premium|natural/i.test(v.name)) || voices[0]; if(russian) utterance.voice=russian; utterance.pitch=1.05; speechSynthesis.speak(utterance); }
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
-function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
+function enter(phase, seconds, cue, sound='none') { ensureAudio(); timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
 const restPhrases=['Отдыхаем. Восстанавливаем дыхание','Сохраняй технику и контролируй движение','Отдыхаем спокойно','Отдыхаем. Гантели пока никуда не убегут'];
 const restPhraseQueues={dumb:[],plain:[]};
 function nextRestPhrase() { const st=timer.settings||{}; const dumb=/гантел/i.test(st.exercise||'')||/гантел/i.test(st.note||''); const key=dumb?'dumb':'plain'; if(!restPhraseQueues[key].length) restPhraseQueues[key]=restPhrases.filter((p)=>dumb||!/гантел/i.test(p)).sort(()=>Math.random()-.5); return restPhraseQueues[key].pop(); }
