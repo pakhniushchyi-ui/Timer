@@ -217,7 +217,7 @@ function updateTimer() {
   $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; document.body.dataset.phase=timer.phase; $('nextUp').textContent=programQueue.length && programIndex<programQueue.length-1 ? `Далее: ${programQueue[programIndex+1].exercise}` : (programQueue.length ? 'Это последнее упражнение' : ''); $('pause').textContent=timer.running?'Пауза':'Продолжить';
 }
 function ensureAudio() { if(typeof unlockSignals==='function' && !window.__sigUnlocking){window.__sigUnlocking=true; try{unlockSignals();}catch(e){} window.__sigUnlocking=false;}
-  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  try{ if(navigator.audioSession && !window.__audioSessionSet){ navigator.audioSession.type='playback'; window.__audioSessionSet=true; } }catch(e){}
   const Audio=window.AudioContext || window.webkitAudioContext;
   if(!Audio) return null;
   if(!audioContext || audioContext.state==='closed') audioContext=new Audio();
@@ -225,9 +225,11 @@ function ensureAudio() { if(typeof unlockSignals==='function' && !window.__sigUn
   return audioContext;
 }
 let lastAudioCheck=0;
-function audioWatchdog(){ const now=Date.now(); if(now-lastAudioCheck<1000) return; lastAudioCheck=now;
-  // v80: iOS Safari pauses long utterances mid-phrase; resume() revives them.
-  try{ if('speechSynthesis' in window && (speechSynthesis.paused || speechSynthesis.speaking)) speechSynthesis.resume(); }catch(e){}
+function audioWatchdog(){ const now=Date.now(); if(now-lastAudioCheck<2000) return; lastAudioCheck=now;
+  // v81: resume() ONLY when speech is actually paused. v80 called it every
+  // second while speaking, and iOS dipped the voice volume on each call
+  // (second loud, second quiet). Never touch a speaking voice.
+  try{ if('speechSynthesis' in window && speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
   if(timer.running && (!audioContext || audioContext.state!=='running')) ensureAudio();
   if(timer.running && !wakeLock) requestWakeLock();
 }
@@ -248,8 +250,10 @@ function unlockSignals(){ try{ if(!signalAudio){signalAudio=new Audio(toneWav(88
 document.addEventListener('pointerdown',unlockSignals,{capture:true});
 document.addEventListener('touchend',unlockSignals,{capture:true});
 function tone(frequency, delay=0, duration=.16, volume=.12) { const v=coachSettings().volume; volume*=Math.max(v,.55); if(v<=0) return;
-  const play=()=>{ let played=false;
-    try{ const ctx=ensureAudio(); if(ctx&&ctx.state==='running'){ const o=ctx.createOscillator(),g=ctx.createGain(); o.type='triangle'; o.frequency.value=frequency; const t=ctx.currentTime; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(Math.min(1,volume*2.4),t+.015); g.gain.exponentialRampToValueAtTime(.001,t+duration); o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+duration+.05); played=true; } }catch(e){}
+  // v81: ONE signal channel only (the unlocked, reused HTMLAudio element).
+  // v80 played oscillator + HTMLAudio together, ducking the voice.
+  // Signals also never play over speech.
+  const play=()=>{ if(speechBusy()) return;
     try{ if(!signalAudio) unlockSignals(); if(signalAudio){ signalAudio.pause(); signalAudio.src=toneWav(frequency,duration,Math.min(1,volume*2.2)); signalAudio.volume=1; signalAudio.muted=false; const p=signalAudio.play(); if(p&&p.catch)p.catch(()=>{}); } }catch(e){}
   };
   if(delay>0) setTimeout(play,delay*1000); else play();
@@ -282,8 +286,7 @@ function voice(text, sound='none', opts={}) {
     speechPending++;
     const done=()=>{ if(gen===speechGen){ speechPending=Math.max(0,speechPending-1); if(currentUtterance===utterance) currentUtterance=null; } };
     utterance.onend=done; utterance.onerror=done;
-    try{ speechSynthesis.resume(); }catch(e){}
-    speechSynthesis.speak(utterance);
+    speechSynthesis.speak(utterance); // v81: no resume() here, it dips volume
   };
   const wait=250-(Date.now()-lastSpeechCancelAt);
   if(wait>0) setTimeout(speakAll,wait); else speakAll();
