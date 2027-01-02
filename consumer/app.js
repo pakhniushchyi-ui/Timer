@@ -20,20 +20,20 @@ const personalProgram = [
 ];
 const personalBackProgramMeta = Object.freeze({ id:'personal-back-program', version:'original-restored', isPersonalProgram:true });
 personalProgram.forEach((e)=>Object.freeze(e)); Object.freeze(personalProgram);
-// ===== Моя поясница: уровни нагрузки (уровень 2 = точный оригинал выше) =====
+// ===== Реабилитация: уровни нагрузки (уровень 2 = точный оригинал выше) =====
 const BACK_ID='personal-back-program';
 // Per level: [sets, reps, workSec, kg] ; reps = per side where applicable, kg null = no weight
 const backLevels=[
- [[1,5,8,null],[1,6,10,null],[1,6,12,null],[1,6,14,null],[1,6,15,null]],
- [[2,12,28,null],[3,15,40,null],[3,16,44,null],[3,17,48,null],[3,18,52,null]],
- [[2,12,58,null],[3,15,70,null],[3,16,74,null],[3,17,78,null],[3,18,82,null]],
- [[2,8,36,0],[2,10,45,5],[2,11,50,5],[2,12,54,5],[2,12,54,6]],
- [[2,8,36,3],[2,10,45,5],[2,11,50,5],[2,12,54,5],[2,12,54,6]],
- [[2,8,48,null],[3,8,48,null],[3,9,54,null],[3,10,60,null],[3,10,60,null]],
- [[2,12,48,null],[3,15,58,null],[3,16,61,null],[3,17,64,null],[3,18,68,null]],
- [[1,3,15,null],[1,5,20,null],[1,5,22,null],[1,5,25,null],[1,5,30,null]],
- [[2,6,25,null],[2,10,35,null],[2,11,39,null],[2,12,42,null],[2,12,42,null]],
- [[2,30,30,null],[3,45,45,null],[3,50,50,null],[3,55,55,null],[3,60,60,null]]
+ [[1,5,8,null],[1,6,10,null],[1,6,12,null],[1,7,14,null],[1,8,15,null]],
+ [[2,12,28,null],[3,15,40,null],[3,18,48,null],[3,20,54,null],[4,20,54,null]],
+ [[2,12,58,null],[3,15,70,null],[3,18,82,null],[3,20,90,null],[4,20,90,null]],
+ [[2,8,36,0],[2,10,45,5],[3,10,45,8],[3,12,54,11],[3,12,54,15]],
+ [[2,8,36,3],[2,10,45,5],[3,10,45,7],[3,12,54,8.5],[3,12,54,10]],
+ [[2,8,48,null],[3,8,48,null],[3,10,60,null],[3,12,72,null],[4,12,72,null]],
+ [[2,12,48,null],[3,15,58,null],[3,18,70,null],[3,20,78,null],[4,20,78,null]],
+ [[1,3,15,null],[1,5,20,null],[1,5,25,null],[1,5,30,null],[1,5,40,null]],
+ [[2,6,25,null],[2,10,35,null],[3,12,42,null],[3,15,52,null],[3,20,68,null]],
+ [[2,30,30,null],[3,45,45,null],[3,60,60,null],[3,75,75,null],[3,90,90,null]]
 ];
 const backPerSide=[true,true,true,false,false,true,true,true,false,false];
 const backHold=[true,false,false,false,false,false,false,true,false,true];
@@ -294,7 +294,7 @@ function tick() {
   if(timer.phase==='work' && timer.settings.rhythm && timer.remaining>3 && timer.remaining<timer.duration && (timer.duration-timer.remaining)%timer.settings.rhythm===0 && timer.remaining!==timer.lastRhythm) { timer.lastRhythm=timer.remaining; timer.rhythmCount++; tone(timer.rhythmCount%2 ? 780 : 980,0,.09,.16); }
   if(timer.phase==='work' && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastWorkCountdown) { timer.lastWorkCountdown=timer.remaining; tone({3:920,2:760,1:620}[timer.remaining],0,.18,.3); }
   if((timer.phase==='long'||timer.phase==='prep') && !timer.readyWarning && timer.duration>10 && timer.remaining>3 && timer.remaining<=10) { timer.readyWarning=true; voice('Приготовься','ready'); }
-  if(isRest() && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining],0,.18,.3); }
+  if((timer.phase==='long'||timer.phase==='prep') && timer.duration>10 && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown && !('speechSynthesis' in window && speechSynthesis.speaking)) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining],0,.18,.3); } // v78: no beeps on short side-change rests
   updateTimer(); if(timer.remaining===0) nextPhase();
 }
 function startWorkout(id) {
@@ -304,7 +304,7 @@ function startWorkout(id) {
   timer.interval=setInterval(tick,200); updateTimer();
 }
 function startPersonal() {
-  programQueue=buildBackQueue(); programIndex=0; currentProgramName='Моя поясница'; $('finishPanel').classList.add('hidden'); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.remove('hidden'));
+  programQueue=buildBackQueue(); programIndex=0; currentProgramName='Реабилитация'; $('finishPanel').classList.add('hidden'); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.remove('hidden'));
   timer={id:'personal',settings:structuredClone(programQueue[0]),phase:'ready',set:1,cycle:1,remaining:0,duration:0,endAt:0,interval:null,running:true,halfway:false,lastCountdown:Infinity,lastWorkCountdown:Infinity,readyWarning:false};
   ensureAudio(); show('timerView'); requestWakeLock();
   if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue('Начинаем тренировку для спины. Подготовка')); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start');
@@ -374,22 +374,22 @@ renderIdeas();
 $('backFromIdea')?.addEventListener('click',()=>show('libraryView'));
 
 const myPrograms=[
-{id:personalBackProgramMeta.id,version:personalBackProgramMeta.version,isPersonalProgram:true,name:'Моя поясница',desc:'Оригинальная персональная программа, без изменений',exercises:personalProgram,fixed:true},
-{id:'A',name:'Альфа',desc:'Грудь, плечи, трицепс',exercises:[
+{id:personalBackProgramMeta.id,version:personalBackProgramMeta.version,isPersonalProgram:true,name:'Реабилитация',desc:'Оригинальная персональная программа, без изменений',exercises:personalProgram,fixed:true},
+{id:'A',name:'Alpha',desc:'Грудь, плечи, трицепс',exercises:[
 ['Жим гантелей лёжа на полу',[[5,3,12],[5,3,12],[6,3,12],[6,3,12],[7,3,12]],'Сейчас качаем грудные мышцы. Дополнительно работают трицепсы и передняя часть плеч. Ляг на спину, согни ноги и поставь стопы на пол. Держи гантели над грудью. Локти опускай вниз под контролем, не разводи их строго в стороны и не прижимай слишком близко к корпусу. Опускай до касания руками пола или почти до пола, затем плавно выжимай гантели вверх. Не бросай руки вниз и не выжимай вес рывком.',{art:'alpha-01-floor-press',muscle:'Грудь',repsLabel:'8–12',rest:60,after:75,perArm:true,reminder:'Продолжаем работать над грудью. Сохраняй положение локтей и опускай гантели под контролем.'}],
 ['Жим гантелей сидя',[[3,3,12],[3,3,12],[4,3,12],[4,3,12],[5,3,12]],'Сейчас работаем над плечами. Основная нагрузка приходится на дельтовидные мышцы, дополнительно работает трицепс. Сядь на устойчивый стул, поставь стопы полностью на пол. Держи спину ровно, не прогибай поясницу. Подними гантели к уровню плеч, локти направь немного вперёд и в стороны. Выжимай гантели вверх, не сталкивая их друг с другом. Затем медленно опускай до уровня плеч. Не раскачивай корпус и не помогай себе поясницей.',{art:'alpha-02-seated-shoulder-press',muscle:'Плечи',repsLabel:'8–12',rest:60,after:75,perArm:true,reminder:'Продолжаем плечи. Спина ровная, выжимай вверх без прогиба поясницы.'}],
 ['Подъём гантелей в стороны',[[2,3,15],[2,3,15],[3,3,15],[3,3,15],[4,3,15]],'Сейчас работаем над средней частью плеч. Именно она отвечает за визуальную ширину плеч. Встань ровно, слегка согни локти и держи гантели по бокам. Поднимай руки в стороны примерно до уровня плеч, потом плавно опускай вниз. Движение спокойное, без рывков. Не поднимай плечи к ушам и не раскачивай корпус.',{art:'alpha-03-lateral-raise',muscle:'Средняя дельта',repsLabel:'12–15',rest:60,after:75,perArm:true,reminder:'Продолжаем среднюю дельту. Без рывков, плечи не поднимай к ушам.'}],
 ['Сведение гантелей лёжа на полу',[[3,2,15],[3,2,15],[4,2,15],[4,2,15],[5,2,15]],'Сейчас снова работаем над грудными мышцами. Ляг на спину, согни ноги и поставь стопы на пол. Подними гантели над грудью, локти слегка согни и сохраняй этот угол. Разводи руки в стороны по широкой дуге настолько, насколько позволяет пол и комфорт в плечах, затем своди их обратно над грудью. Не превращай движение в жим и не меняй сильно угол в локтях.',{art:'alpha-04-floor-fly',muscle:'Грудь',repsLabel:'12–15',rest:60,after:75,perArm:true,reminder:'Продолжаем грудь. Угол в локтях не меняй, движение по широкой дуге.'}],
 ['Французский жим гантелей лёжа на полу',[[6,3,12],[6,3,12],[7,3,12],[7,3,12],[8,3,12]],'Сейчас качаем трицепс — мышцу на задней поверхности плеча. Ляг на спину, согни ноги и поставь стопы на пол. Возьми одну гантель двумя руками и держи её над грудью. Сгибай руки в локтях, опуская гантель под контролем в сторону головы. Затем разгибай руки и возвращай гантель вверх. Плечи старайся держать неподвижно, основное движение происходит в локтях. Не разводи локти сильно в стороны и не бросай вес вниз.',{art:'alpha-05-french-press',muscle:'Трицепс',repsLabel:'10–12',rest:60,after:75,perArm:false,reminder:'Продолжаем трицепс. Плечи спокойно, движение только в локтях.'}],
 ]},
-{id:'B',name:'Бета',desc:'Спина, задняя дельта, бицепс',exercises:[
+{id:'B',name:'Beta',desc:'Спина, задняя дельта, бицепс',exercises:[
 ['Подтягивания на турнике',[[0,3,2],[0,3,3],[0,3,4],[0,4,4],[0,4,5]],'Сейчас работаем над мышцами спины, в первую очередь над широчайшими. Дополнительно помогают бицепсы и мышцы предплечий. Возьмись за турник хватом примерно на ширине плеч или немного шире, ладони направлены от себя. Повисни, руки выпрямлены, но не проваливайся резко в плечах. Стабилизируй корпус и подтягивайся вверх, направляя локти вниз и немного назад, старайся приблизить верхнюю часть груди к перекладине. Не раскачивайся и не подбрасывай ноги. Опускайся контролируемо, почти до полного выпрямления рук, не падай вниз. Выдыхай при подъёме, вдыхай при опускании. Не пытайся любой ценой сделать повторение, если для этого приходится раскачиваться.',{art:'beta-01-pull-ups',muscle:'Широчайшие',repsLabel:'1–2',repsLabels:['1–2','2–3','3–4','3–4','4–5'],rest:90,after:75,perArm:false,bodyweight:true,reminder:'Продолжаем спину. Без раскачки, локти вниз и немного назад.'}],
 ['Тяга гантелей к поясу на фитболе',[[3.2,3,12],[4.2,3,12],[5.2,3,12],[6.2,3,12],[7.2,3,12]],'Сейчас работаем над широчайшими мышцами и средней частью спины. Встань на колени перед фитболом и опусти на него грудь и верхнюю часть живота, колени на полу. Найди устойчивое положение, чтобы мяч не перекатывался. Возьми гантели нейтральным хватом, руки свободно опущены вниз. Сохраняй естественное положение позвоночника, не прогибай поясницу и не поднимай голову слишком высоко. На выдохе подтягивай гантели к поясу, направляя локти назад и ближе к корпусу, в верхней точке слегка сведи лопатки, плечи к ушам не поднимай. Медленно опусти гантели вниз, не бросай вес и не раскачивай корпус. Вдох при опускании, выдох при подтягивании.',{art:'beta-02-fitball-row',muscle:'Широчайшие и средняя спина',repsLabel:'10–12',rest:90,after:75,perArm:true,reminder:'Продолжаем спину. Локти назад к поясу, корпус неподвижен.'}],
 ['Тяга гантелей с разведёнными локтями на фитболе',[[1.2,2,12],[1.2,3,12],[2.2,2,12],[2.2,3,12],[3.2,2,12]],'Теперь работаем над задними дельтами и верхней частью спины: задние пучки дельтовидных, ромбовидные мышцы и средняя часть трапеций. Оставайся на коленях, грудь опирается на фитбол, корпус устойчив, поясница в естественном положении. Возьми гантели нейтральным хватом, руки опущены вниз. Подтягивай гантели вверх, разводя локти в стороны: локти расходятся от корпуса, а не идут вдоль него, как в предыдущем упражнении. Поднимай до комфортного уровня, примерно до линии верхней части корпуса, не выше. Не пожимай плечами и не задирай их к ушам. Медленно опускай, без инерции и раскачки. Выдыхай при подъёме, вдыхай при опускании.',{art:'beta-03-fitball-elbows-out',muscle:'Задняя дельта',repsLabel:'10–12',rest:60,after:75,perArm:true,reminder:'Продолжаем заднюю дельту. Локти в стороны, плечи не поднимай к ушам.'}],
 ['Сгибание рук с EZ-грифом',[[4.65,3,12],[6.65,3,12],[8.65,3,12],[10.65,3,12],[12.65,3,12]],'Сейчас основная нагрузка приходится на бицепсы. Возьми EZ-гриф удобным хватом снизу. Встань прямо, стопы примерно на ширине плеч, колени слегка расслаблены, корпус неподвижен, спина в естественном положении. Опусти руки вниз, локти рядом с корпусом и не выводи их вперёд во время подъёма. На выдохе плавно сгибай руки и поднимай гриф к верхней части живота или груди, не слишком высоко, в верхней точке напряги бицепсы. Затем медленно опускай гриф, не бросая его вниз. Не раскачивай корпус, не помогай себе поясницей и не используй инерцию. Выдыхай при подъёме, вдыхай при опускании.',{art:'beta-04-ez-curl',muscle:'Бицепс',repsLabel:'10–12',rest:60,after:75,perArm:false,barbell:true,reminder:'Продолжаем бицепс. Локти у корпуса, без раскачки.'}],
 ['Молотковые сгибания гантелей',[[3.2,2,12],[3.2,3,12],[4.2,2,12],[4.2,3,12],[5.2,3,12]],'Сейчас работаем над плечевой и плечелучевой мышцами, бицепсы также участвуют. Сядь на устойчивый стул, стопы полностью на пол, спину держи ровно, не прогибай поясницу. Возьми гантели нейтральным хватом: ладони направлены друг к другу. Опусти руки по бокам, локти рядом с туловищем. На выдохе сгибай руки и поднимай гантели к плечам, сохраняя нейтральное положение кистей, ладони вверх не разворачивай. Поднимай без рывков, локти вперёд не выводи. Медленно опускай гантели, не бросай их и не раскачивай корпус. Выдыхай при подъёме, вдыхай при опускании.',{art:'beta-05-hammer-curl',muscle:'Брахиалис и бицепс',repsLabel:'10–12',rest:60,after:75,perArm:true,reminder:'Продолжаем руки. Ладони друг к другу, локти у корпуса.'}],
 ]},
-{id:'C',name:'Гамма',desc:'Плечи, трицепс, предплечья, икры',exercises:[
+{id:'C',name:'Gamma',desc:'Плечи, трицепс, предплечья, икры',exercises:[
 ['Сгибание рук с EZ-грифом обратным хватом',[[4.65,2,12],[6.65,2,12],[8.65,3,12],[10.65,3,12],[12.65,3,12]],'Сейчас работаем над предплечьями, плечелучевой и плечевой мышцами, бицепс тоже участвует в сгибании рук. Возьми EZ-гриф обратным хватом: ладони направлены вниз, кисти сохраняют это положение на протяжении всего упражнения. Встань прямо, стопы примерно на ширине плеч, локти держи рядом с корпусом, руки опущены вниз. Плавно сгибай руки и поднимай гриф к верхней части живота или груди. Не разворачивай кисти ладонями вверх, не выводи локти вперёд и не раскачивай корпус. Затем медленно опусти гриф, сохраняя контроль. Выдыхай при подъёме, вдыхай при опускании.',{art:'gamma-01-reverse-ez-curl',muscle:'Предплечья и бицепс',repsLabel:'10–12',rest:60,after:75,perArm:false,barbell:true,reminder:'Продолжаем предплечья. Ладони вниз, локти у корпуса, без раскачки.'}],
 ['Разгибание рук с гантелью из-за головы сидя',[[3.2,2,12],[4.2,2,12],[5.2,3,12],[6.2,3,12],[7.2,3,12]],'Сейчас работаем над трицепсом, основная нагрузка приходится на длинную головку. Сядь на устойчивый стул, стопы полностью на пол, спину держи ровно, не прогибай поясницу. Возьми одну гантель двумя руками и подними её над головой, локти направлены вверх. Медленно согни руки и опусти гантель за голову, только настолько глубоко, насколько позволяют комфортное положение плеч и контроль движения. Затем плавно разогни руки и верни гантель вверх. Не разводи локти чрезмерно в стороны и не помогай себе корпусом. Выдыхай при разгибании, вдыхай при опускании.',{art:'gamma-02-overhead-extension',muscle:'Трицепс',repsLabel:'10–12',rest:60,after:75,perArm:false,reminder:'Продолжаем трицепс. Локти вверх, поясницу не прогибай.'}],
 ['Жим гантелей сидя вверх',[[3,2,12],[3,3,12],[4,2,12],[4,3,12],[5,3,12]],'Сейчас работаем над плечами, основная нагрузка приходится на дельтовидные мышцы, дополнительно работает трицепс. Сядь на устойчивый стул, стопы полностью на пол, спину держи ровно, не прогибай поясницу. Подними гантели к уровню плеч, локти направь немного вперёд и в стороны. Выжимай гантели вверх, не сталкивая их друг с другом, затем медленно опускай до уровня плеч. Не раскачивай корпус, не поднимай плечи к ушам и не помогай себе поясницей. Выдыхай при подъёме, вдыхай при опускании.',{art:'gamma-03-seated-press',muscle:'Плечи',repsLabel:'8–12',rest:90,after:75,perArm:true,reminder:'Продолжаем плечи. Спина ровная, выжимай вверх без прогиба поясницы.'}],
@@ -441,7 +441,7 @@ function renderProgressModule(){
     const pts=vals.map((v,i)=>`${10+i*(280/(vals.length-1))},${80-((v-mn)/sp)*65}`).join(' ');
     line=`<svg class="weight-line" viewBox="0 0 300 90" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#ffb066" stroke-width="3"/>${vals.map((v,i)=>`<circle cx="${10+i*(280/(vals.length-1))}" cy="${80-((v-mn)/sp)*65}" r="4" fill="#ffb066"/>`).join('')}</svg>`;}
   extra.innerHTML=`<p class="card-info">Вес: ${lastW?lastW.kg+' кг'+delta:'не записан'} · Последняя тренировка: ${entries[0]?entries[0].date:'—'}</p>
-  <p class="card-info">Силовые тренировки за неделю<br>Цель: Альфа · Бета · Гамма</p></div>
+  <p class="card-info">Силовые тренировки за неделю<br>Цель: Alpha · Beta · Gamma</p></div>
   <div class="metric-switch"><button type="button" data-metric="weight">Вес</button><button type="button" data-metric="activity">Активность</button></div>
   <div id="metricChart">${line}</div><div class="week-strip">${strip}</div>
   <h3>Активность по неделям</h3><div class="act-bars">${bars}</div>
@@ -512,7 +512,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
   let bars=''; for(let d=6;d>=0;d--){const dt=new Date(now-d*864e5).toISOString().slice(0,10);
    const n=e.filter(x=>x.date===dt).length; const day='ВС ПН ВТ СР ЧТ ПТ СБ'.split(' ')[new Date(dt).getDay()];
    bars+=`<button type="button" class="dash-bar" data-day="${dt}"><i style="height:${8+n*26}px" class="${n?'on':''}"></i><span>${day}</span></button>`;}
-  const nextName=week>=3?'Моя поясница':(e[0]&&/Альфа/.test(e[0].name)?'Бета':(e[0]&&/Бета/.test(e[0].name)?'Гамма':'Альфа'));
+  const nextName=week>=3?'Реабилитация':(e[0]&&/Alpha/.test(e[0].name)?'Beta':(e[0]&&/Beta/.test(e[0].name)?'Gamma':'Alpha'));
   dash.innerHTML=`
    <div class="dash-head"><div><p class="eyebrow">TIMER</p><h2>Мой день</h2></div><p class="dash-date">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</p></div>
    <section class="personal dash-hero"><div class="rings">
@@ -524,7 +524,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
     <section class="personal bento-card"><h3>Активность недели</h3><div class="dash-bars">${bars}</div>
       <p class="card-info">${week?week+' трен. за 7 дней':'Первая тренировка ещё впереди'}</p></section>
     <section class="personal bento-card"><h3>Вес</h3>${lastW?`<p class="big-num">${lastW.kg} <small>кг</small></p><p class="card-info">${delta?'Изменение: '+delta:'Добавь следующее измерение, чтобы увидеть динамику'}</p>`:'<p class="card-info">Пока нет записей веса. Добавь в разделе «Прогресс».</p>'}</section>
-    <section class="personal bento-card"><h3>Программы</h3>${['Моя поясница','Альфа','Бета','Гамма'].map(n=>{const c=e.filter(x=>x.name&&x.name.includes(n)).length;const mx=Math.max(1,...['Моя поясница','Альфа','Бета','Гамма'].map(m=>e.filter(x=>x.name&&x.name.includes(m)).length));return `<p class="dist-row"><span>${n}</span><i><b style="width:${c/mx*100}%"></b></i><strong>${c}</strong></p>`;}).join('')}</section>
+    <section class="personal bento-card"><h3>Программы</h3>${['Реабилитация','Alpha','Beta','Gamma'].map(n=>{const c=e.filter(x=>x.name&&x.name.includes(n)).length;const mx=Math.max(1,...['Реабилитация','Alpha','Beta','Gamma'].map(m=>e.filter(x=>x.name&&x.name.includes(m)).length));return `<p class="dist-row"><span>${n}</span><i><b style="width:${c/mx*100}%"></b></i><strong>${c}</strong></p>`;}).join('')}</section>
     <section class="personal bento-card"><h3>Последние тренировки</h3>${e.slice(0,5).map(x=>`<p class="recent-row"><strong>${x.name||'Тренировка'}</strong> · ${x.date}${x.minutes?' · '+x.minutes+' мин':''}</p>`).join('')||'<p class="card-info">Первая тренировка ещё впереди</p>'}</section>
     <section class="personal bento-card next-card"><h3>Следующая тренировка</h3><p class="big-num small">${nextName}</p>
       <button class="primary wide" id="goTrain" type="button">К тренировкам</button></section>
@@ -532,8 +532,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-metric]');
   const go=document.getElementById('goTrain'); if(go) go.onclick=()=>show('tabTrain');
   dash.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{const day=e.filter(x=>x.date===b.dataset.day);alert(day.length?day.map(x=>x.name).join('\n'):'В этот день тренировок не было');});
   // Progress stats
-  const names=['Моя поясница','Альфа','Бета','Гамма'];
-  stats.innerHTML='<h3>Статистика программ</h3>'+(e.length?names.map(n=>`<p class="recent-row"><strong>${n}</strong> · ${e.filter(x=>x.name&&x.name.includes(n)).length} раз</p>`).join('')+`<p class="card-info">Всего завершено: ${e.length}</p>`:'<p class="card-info">Здесь появится твоя история активности.</p>');
+  const names=['Реабилитация','Alpha','Beta','Gamma']; const alias={'Реабилитация':'Моя поясница','Alpha':'Альфа','Beta':'Бета','Gamma':'Гамма'};
+  stats.innerHTML='<h3>Статистика программ</h3>'+(e.length?names.map(n=>`<p class="recent-row"><strong>${n}</strong> · ${e.filter(x=>x.name&&(x.name.includes(n)||x.name.includes(alias[n]))).length} раз</p>`).join('')+`<p class="card-info">Всего завершено: ${e.length}</p>`:'<p class="card-info">Здесь появится твоя история активности.</p>');
  }
  show(panels[localStorage.getItem('timerTab')]?(localStorage.getItem('timerTab')):'tabHome');
 })();
