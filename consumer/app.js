@@ -216,51 +216,76 @@ function updateTimer() {
   $('barFill').style.width=`${timer.duration ? Math.max(0,Math.min(100,100*(timer.duration-timer.remaining)/timer.duration)) : 100}%`;
   $('barFill').style.background=timer.phase==='work'?'var(--accent)':'var(--rest)'; document.body.dataset.phase=timer.phase; $('nextUp').textContent=programQueue.length && programIndex<programQueue.length-1 ? `Далее: ${programQueue[programIndex+1].exercise}` : (programQueue.length ? 'Это последнее упражнение' : ''); $('pause').textContent=timer.running?'Пауза':'Продолжить';
 }
+// ===== Audio module (rewritten v84) =====
+// Rules: unlock on the first tap anywhere; ONE AudioContext reused for
+// every beep; beeps ONLY 3-2-1 before a set starts and 3-2-1 before it
+// ends; voice says \u00ab\u041f\u0440\u0438\u0433\u043e\u0442\u043e\u0432\u044c\u0441\u044f\u00bb at 10s before start; NOTHING on side change.
+// Speech is ONE utterance per phrase and cancel() is never called right
+// before speaking: on iOS that fades/cuts the phrase that follows it.
+let audioUnlocked=false;
 function ensureAudio() {
   const Audio=window.AudioContext || window.webkitAudioContext;
   if(!Audio) return null;
   if(!audioContext || audioContext.state==='closed') audioContext=new Audio();
-  if(audioContext.state!=='running') { const p=audioContext.resume(); if(p&&p.catch)p.catch(()=>{}); }
+  if(audioContext.state!=='running') { const pr=audioContext.resume(); if(pr&&pr.catch)pr.catch(()=>{}); }
   return audioContext;
 }
-let lastAudioCheck=0;
-function audioWatchdog(){ const now=Date.now(); if(now-lastAudioCheck<1500) return; lastAudioCheck=now;
-  if(timer.running && (!audioContext || audioContext.state!=='running')) ensureAudio();
-  if(timer.running && !wakeLock) requestWakeLock();
+function unlockAudio() {
+  const ctx=ensureAudio(); if(!ctx) return;
+  if(!audioUnlocked) {
+    audioUnlocked=true;
+    try { const buf=ctx.createBuffer(1,1,22050); const src=ctx.createBufferSource(); src.buffer=buf; src.connect(ctx.destination); src.start(0); } catch(e) {}
+  }
+  // Warm the voice list only. Do NOT speak a silent prime utterance:
+  // iOS fades the first real phrase queued after it (the v83 bug).
+  if('speechSynthesis' in window) speechSynthesis.getVoices();
 }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden && timer.running){ ensureAudio(); requestWakeLock(); } });
-function tone(frequency, delay=0, duration=.16, volume=.12) { const v=coachSettings().volume; volume*=Math.max(v,.55); if(v<=0) return;
-  const schedule=(context)=>{
-    const start=context.currentTime+delay;
-    const oscillator=context.createOscillator(), gain=context.createGain();
-    oscillator.type='triangle'; oscillator.frequency.setValueAtTime(frequency,start);
-    gain.gain.setValueAtTime(.0001,start);
-    gain.gain.exponentialRampToValueAtTime(volume,start+.015);
-    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
-    oscillator.connect(gain).connect(context.destination);
-    oscillator.start(start); oscillator.stop(start+duration+.02);
-  };
-  let context=ensureAudio(); if(!context) return;
-  if(context.state==='running'){ schedule(context); return; }
-  // iOS can leave the context 'interrupted' mid-workout (voice, lock, call):
-  // resume first, then schedule; if resume fails, rebuild the context once.
-  const p=context.resume();
-  if(p&&p.then){ p.then(()=>schedule(context)).catch(()=>{ try{context.close();}catch(e){} audioContext=null; const c2=ensureAudio(); if(c2){ const p2=c2.resume(); if(p2&&p2.then)p2.then(()=>schedule(c2)).catch(()=>{}); else schedule(c2);} }); }
-  else schedule(context);
+document.addEventListener('pointerdown',unlockAudio,{capture:true});
+document.addEventListener('touchend',unlockAudio,{capture:true});
+function tone(frequency, duration=.18, volume=.3) {
+  const v=coachSettings().volume; if(v<=0) return;
+  volume*=Math.max(v,.55);
+  const ctx=ensureAudio(); if(!ctx) return;
+  const start=ctx.currentTime;
+  const oscillator=ctx.createOscillator(), gain=ctx.createGain();
+  oscillator.type='triangle'; oscillator.frequency.setValueAtTime(frequency,start);
+  gain.gain.setValueAtTime(.0001,start);
+  gain.gain.exponentialRampToValueAtTime(volume,start+.015);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+  oscillator.connect(gain).connect(ctx.destination);
+  oscillator.start(start); oscillator.stop(start+duration+.02);
 }
-function soundCue(kind) {
-  if(kind==='countUp') return; // отдельные пипы 3-2-1 звучат в tick()
-  if(kind==='start') { tone(880,0,.16,.3); tone(1320,.17,.28,.34); }
-  else if(kind==='stop') { tone(660,0,.18,.3); tone(440,.19,.3,.32); }
-  else if(kind==='ready') { tone(740,0,.16,.28); tone(740,.22,.16,.28); }
-  else if(kind==='final') { tone(660,0,.18,.3); tone(880,.18,.18,.3); tone(1320,.36,.36,.34); }
+let cachedVoice=null, currentUtterance=null, interruptSpeech=false;
+function pickVoice() {
+  if(cachedVoice) return cachedVoice;
+  const voices=speechSynthesis.getVoices().filter((v)=>v.lang && v.lang.toLowerCase().startsWith('ru'));
+  const preferred=['Milena','Katya','Elena','Irina','Google \u0440\u0443\u0441\u0441\u043a\u0438\u0439','Yuri'];
+  cachedVoice=preferred.map((name)=>voices.find((v)=>v.name.includes(name))).find(Boolean)
+    || voices.find((v)=>/enhanced|premium|natural/i.test(v.name)) || voices[0] || null;
+  return cachedVoice;
 }
-let speechPrimed=false;
+if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>{ cachedVoice=null; pickVoice(); };
+function speakNow(text) {
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang='ru-RU'; utterance.rate=.92; utterance.pitch=1.05;
+  const v=pickVoice(); if(v) utterance.voice=v;
+  currentUtterance=utterance; // keep a reference: iOS/Chrome can GC a live utterance mid-phrase
+  speechSynthesis.speak(utterance);
+}
 function voice(text, sound='none') {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
-  soundCue(sound);
-  if(timer.settings?.voice && coachSettings().mode!=='off' && 'speechSynthesis' in window) { if(!speechPrimed){ speechPrimed=true; const prime=new SpeechSynthesisUtterance('.'); prime.volume=0; prime.rate=10; speechSynthesis.speak(prime); } else speechSynthesis.cancel(); const utterance=new SpeechSynthesisUtterance(text); utterance.lang='ru-RU'; utterance.rate=.92; const voices=speechSynthesis.getVoices().filter((v)=>v.lang && v.lang.toLowerCase().startsWith('ru')); const preferred=['Milena','Katya','Elena','Irina','Google русский','Yuri']; const russian=preferred.map((name)=>voices.find((v)=>v.name.includes(name))).find(Boolean) || voices.find((v)=>/enhanced|premium|natural/i.test(v.name)) || voices[0]; if(russian) utterance.voice=russian; utterance.pitch=1.05; speechSynthesis.speak(utterance); }
+  if(!timer.settings?.voice || coachSettings().mode==='off' || !('speechSynthesis' in window)) return;
+  if(interruptSpeech) { // user jumped/stopped: cut old phrase, small gap, then speak
+    interruptSpeech=false; speechSynthesis.cancel();
+    setTimeout(()=>speakNow(text),200); return;
+  }
+  speakNow(text); // queue behind current phrase, never cancel it
 }
+function voiceOptional(text) { // halfway/joke cues: skip instead of queueing late
+  if('speechSynthesis' in window && speechSynthesis.speaking) return;
+  voice(text);
+}
+function cancelSpeech() { if('speechSynthesis' in window) speechSynthesis.cancel(); }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
 function enter(phase, seconds, cue, sound='none') { timer.phase=phase; timer.duration=seconds; timer.remaining=seconds; timer.endAt=Date.now()+seconds*1000; timer.halfway=false; timer.cue15Done=false; timer.lastRhythm=Infinity; timer.rhythmCount=0; timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; timer.readyWarning=false; if(cue) voice(cue,sound); updateTimer(); }
 const restPhrases=['Отдыхаем. Восстанавливаем дыхание','Сохраняй технику и контролируй движение','Отдыхаем спокойно','Отдыхаем. Гантели пока никуда не убегут'];
@@ -288,13 +313,19 @@ function nextPhase() {
   if(timer.phase==='long') { timer.set++; timer.cycle=1; return enter('work',s.work,s.reminder?`Старт. ${s.reminder}`:'Старт','start'); }
 }
 function tick() {
-  audioWatchdog();
+  if(timer.running && !wakeLock) requestWakeLock();
   timer.remaining=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000));
-  if(timer.phase==='work' && timer.duration>30 && !timer.halfway && timer.remaining<=Math.floor(timer.duration/2) && timer.remaining>3){timer.halfway=true;voice('Половина');} if(timer.phase==='work' && timer.settings.cue15 && !timer.cue15Done && timer.remaining<=15 && timer.remaining>3) { timer.cue15Done=true; voice(timer.settings.cue15); }
-  if(timer.phase==='work' && timer.settings.rhythm && timer.remaining>3 && timer.remaining<timer.duration && (timer.duration-timer.remaining)%timer.settings.rhythm===0 && timer.remaining!==timer.lastRhythm) { timer.lastRhythm=timer.remaining; timer.rhythmCount++; tone(timer.rhythmCount%2 ? 780 : 980,0,.09,.16); }
-  if(timer.phase==='work' && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastWorkCountdown) { timer.lastWorkCountdown=timer.remaining; tone({3:920,2:760,1:620}[timer.remaining],0,.18,.3); }
-  if((timer.phase==='long'||timer.phase==='prep') && !timer.readyWarning && timer.duration>10 && timer.remaining>3 && timer.remaining<=10) { timer.readyWarning=true; voice('Приготовься','ready'); }
-  if(isRest() && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining],0,.18,.3); }
+  const speaking='speechSynthesis' in window && speechSynthesis.speaking;
+  if(timer.phase==='work' && timer.duration>30 && !timer.halfway && timer.remaining<=Math.floor(timer.duration/2) && timer.remaining>3){timer.halfway=true;voiceOptional('\u041f\u043e\u043b\u043e\u0432\u0438\u043d\u0430');}
+  if(timer.phase==='work' && timer.settings.cue15 && !timer.cue15Done && timer.remaining<=15 && timer.remaining>3) { timer.cue15Done=true; voiceOptional(timer.settings.cue15); }
+  // rhythm ticks only in silence, never over the voice
+  if(timer.phase==='work' && timer.settings.rhythm && !speaking && timer.remaining>3 && timer.remaining<timer.duration && (timer.duration-timer.remaining)%timer.settings.rhythm===0 && timer.remaining!==timer.lastRhythm) { timer.lastRhythm=timer.remaining; timer.rhythmCount++; tone(timer.rhythmCount%2 ? 780 : 980,.09,.16); }
+  // beeps 3-2-1 before the set ends (descending)
+  if(timer.phase==='work' && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastWorkCountdown) { timer.lastWorkCountdown=timer.remaining; tone({3:920,2:760,1:620}[timer.remaining]); }
+  // voice \u00ab\u041f\u0440\u0438\u0433\u043e\u0442\u043e\u0432\u044c\u0441\u044f\u00bb 10 seconds before start (prep / rest between sets only)
+  if((timer.phase==='long'||timer.phase==='prep') && !timer.readyWarning && timer.duration>10 && timer.remaining>3 && timer.remaining<=10) { timer.readyWarning=true; voice('\u041f\u0440\u0438\u0433\u043e\u0442\u043e\u0432\u044c\u0441\u044f'); }
+  // beeps 3-2-1 before the set starts (ascending). Side change ('short') gets NOTHING.
+  if((timer.phase==='long'||timer.phase==='prep') && timer.remaining>0 && timer.remaining<=3 && timer.remaining<timer.lastCountdown) { timer.lastCountdown=timer.remaining; tone({3:620,2:760,1:920}[timer.remaining]); }
   updateTimer(); if(timer.remaining===0) nextPhase();
 }
 function startWorkout(id) {
@@ -309,12 +340,12 @@ function startPersonal() { programQueue=buildBackQueue(); programIndex=0; curren
   if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue('Начинаем тренировку для спины. Подготовка')); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start');
   timer.interval=setInterval(tick,200); updateTimer();
 }
-function pauseResume() { if(timer.phase==='done' || timer.phase==='stopped') return; if(timer.running) { timer.remaining=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000)); timer.running=false; clearInterval(timer.interval); timer.interval=null; releaseWakeLock(); if('speechSynthesis' in window) speechSynthesis.cancel(); } else { timer.running=true; ensureAudio(); requestWakeLock(); timer.endAt=Date.now()+timer.remaining*1000; timer.interval=setInterval(tick,200); } updateTimer(); }
+function pauseResume() { if(timer.phase==='done' || timer.phase==='stopped') return; if(timer.running) { timer.remaining=Math.max(0,Math.ceil((timer.endAt-Date.now())/1000)); timer.running=false; clearInterval(timer.interval); timer.interval=null; releaseWakeLock(); cancelSpeech(); } else { timer.running=true; ensureAudio(); requestWakeLock(); timer.endAt=Date.now()+timer.remaining*1000; timer.interval=setInterval(tick,200); } updateTimer(); }
 function finish() {
   if(programQueue.length && programIndex<programQueue.length-1) { programIndex++; timer.settings=structuredClone(programQueue[programIndex]); timer.set=1; timer.cycle=1; if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue('Следующее упражнение'),'stop'); else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start'); return; }
   clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='done'; timer.remaining=0; releaseWakeLock(); if(currentProgramName!=='Проверка приложения') recordHistory(); voice(programQueue.length ? 'Всё! Красава, ты рок-звезда. Тренировка закончена.' : 'Упражнение закончено','final'); updateTimer(); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.add('hidden')); const mins=Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)); $('finishPanel').querySelector('.finish-title').textContent='Тренировка завершена'; $('finishPanel').querySelector('.finish-text').textContent=`${currentProgramName} · упражнений: ${programQueue.length||1} · подходов: ${programQueue.reduce((a,e)=>a+(e.sets||1),0)||timer.settings.sets} · длительность около ${mins} мин. Отдохни и попей воды.`; $('finishPanel').classList.remove('hidden');
 }
-function stopWorkout() { if(timer.phase==='done' || timer.phase==='stopped') return; if(!confirm('Остановить тренировку?')) return; clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='stopped'; releaseWakeLock(); if('speechSynthesis' in window) speechSynthesis.cancel(); voice('Тренировка остановлена'); updateTimer(); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.add('hidden')); $('finishPanel').classList.remove('hidden'); }
+function stopWorkout() { if(timer.phase==='done' || timer.phase==='stopped') return; if(!confirm('Остановить тренировку?')) return; clearInterval(timer.interval); timer.interval=null; timer.running=false; timer.phase='stopped'; releaseWakeLock(); interruptSpeech=true; voice('Тренировка остановлена'); updateTimer(); document.querySelectorAll('.timer-top,.timer-art-zone,.timer-bottom').forEach(e=>e.classList.add('hidden')); $('finishPanel').classList.remove('hidden'); }
 function skipPhase() { if( timer.phase==='done' || timer.phase==='stopped') return; ensureAudio(); nextPhase(); }
 function jumpExercise(dir) {
   if(!programQueue.length || timer.phase==='done' || timer.phase==='stopped') return;
@@ -322,13 +353,13 @@ function jumpExercise(dir) {
   if(target<0 || target>=programQueue.length) return;
   ensureAudio();
   const wasRunning=timer.running;
-  programIndex=target; timer.settings=structuredClone(programQueue[programIndex]); timer.set=1; timer.cycle=1;
+  programIndex=target; timer.settings=structuredClone(programQueue[programIndex]); timer.set=1; timer.cycle=1; interruptSpeech=true;
   if(timer.settings.prep>0) enter('prep',timer.settings.prep,prepCue(dir>0?'Следующее упражнение':'Предыдущее упражнение'));
   else enter('work',timer.settings.work,`Старт. ${timer.settings.exercise}`,'start');
-  if(!wasRunning){ timer.running=false; timer.remaining=timer.duration; if('speechSynthesis' in window) speechSynthesis.cancel(); updateTimer(); }
+  if(!wasRunning){ timer.running=false; timer.remaining=timer.duration; cancelSpeech(); updateTimer(); }
 }
 function addTenSeconds() { if(!timer.running || timer.phase==='done' || timer.phase==='stopped') return; timer.remaining+=10; timer.duration+=10; timer.endAt+=10000; if(timer.remaining>3) { timer.lastCountdown=Infinity; timer.lastWorkCountdown=Infinity; } updateTimer(); }
-function exitTimer() { clearInterval(timer.interval); timer.interval=null; timer.running=false; releaseWakeLock(); programQueue=[]; programIndex=0; if('speechSynthesis' in window) speechSynthesis.cancel(); renderLibrary(); show('libraryView'); }
+function exitTimer() { clearInterval(timer.interval); timer.interval=null; timer.running=false; releaseWakeLock(); programQueue=[]; programIndex=0; cancelSpeech(); renderLibrary(); show('libraryView'); }
 
 $('addWorkout').addEventListener('click',addWorkout);
 $('addProgram').addEventListener('click',()=>openProgramEditor(null));
@@ -344,7 +375,7 @@ $('closeFinish').addEventListener('click',exitTimer); $('hideHow').addEventListe
 document.querySelectorAll('.bottom-nav button').forEach((b)=>b.addEventListener('click',()=>{document.querySelectorAll('.bottom-nav button').forEach((x)=>x.classList.toggle('active',x===b)); const target=b.dataset.nav==='top'?document.body:document.getElementById(b.dataset.nav); target?.scrollIntoView({behavior:'smooth',block:'start'});}));
 
 ['voiceMode','jokeFreq','soundVolume'].forEach((id)=>{ const el=$(id); if(!el) return; el.value=localStorage.getItem(id) ?? el.value; el.addEventListener('change',()=>localStorage.setItem(id,el.value)); });
-$('previewVoice')?.addEventListener('click',()=>{ ensureAudio(); const keep=timer.settings; timer.settings={voice:true}; voice(`Подготовка. ${$('exercise').value||'Упражнение'}. Работа ${$('work').value} секунд, подходов ${$('sets').value}.`,'ready'); timer.settings=keep; });
+$('previewVoice')?.addEventListener('click',()=>{ ensureAudio(); const keep=timer.settings; timer.settings={voice:true}; interruptSpeech=true; voice(`Подготовка. ${$('exercise').value||'Упражнение'}. Работа ${$('work').value} секунд, подходов ${$('sets').value}.`,'ready'); timer.settings=keep; });
 
 function renderProgress(){ const entries=historyEntries(); const week=historyDates().filter((d)=>(Date.now()-new Date(d))/864e5<7).length; const weights=JSON.parse(localStorage.getItem('weightLog')||'[]'); const last=weights[weights.length-1]; $('progressMain').textContent=last?`${last.kg} кг`:`${week} трен. за неделю`; $('progressSub').textContent=`Всего тренировок: ${entries.length} · за неделю: ${week}`; const cv=$('weightSpark'); if(cv&&weights.length>1){const c=cv.getContext('2d');c.clearRect(0,0,120,36);const vals=weights.slice(-14).map((w)=>w.kg);const min=Math.min(...vals),max=Math.max(...vals),span=(max-min)||1;c.strokeStyle='#ffb066';c.lineWidth=2.5;c.beginPath();vals.forEach((v,i)=>{const x=4+i*(112/(vals.length-1)),y=32-((v-min)/span)*28;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();} }
 $('saveWeight')?.addEventListener('click',()=>{const kg=Number($('weightInput').value); if(!(kg>0))return; const weights=JSON.parse(localStorage.getItem('weightLog')||'[]'); weights.push({date:new Date().toISOString().slice(0,10),kg}); localStorage.setItem('weightLog',JSON.stringify(weights)); $('weightInput').value=''; renderProgress();});
