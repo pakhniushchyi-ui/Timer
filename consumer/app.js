@@ -225,7 +225,9 @@ function ensureAudio() { if(typeof unlockSignals==='function' && !window.__sigUn
   return audioContext;
 }
 let lastAudioCheck=0;
-function audioWatchdog(){ const now=Date.now(); if(now-lastAudioCheck<1500) return; lastAudioCheck=now;
+function audioWatchdog(){ const now=Date.now(); if(now-lastAudioCheck<1000) return; lastAudioCheck=now;
+  // v80: iOS Safari pauses long utterances mid-phrase; resume() revives them.
+  try{ if('speechSynthesis' in window && (speechSynthesis.paused || speechSynthesis.speaking)) speechSynthesis.resume(); }catch(e){}
   if(timer.running && (!audioContext || audioContext.state!=='running')) ensureAudio();
   if(timer.running && !wakeLock) requestWakeLock();
 }
@@ -257,26 +259,33 @@ function soundCue(kind) {
   // Only 3-2-1 countdown tones in tick() (before work end / before next exercise).
   return;
 }
-let speechGen=0, speechPending=0, lastSpeechCancelAt=0;
+let speechGen=0, speechPending=0, lastSpeechCancelAt=0, currentUtterance=null;
 function speechBusy(){ return speechPending>0 || ('speechSynthesis' in window && (speechSynthesis.speaking||speechSynthesis.pending)); }
-function cancelVoice(){ speechGen++; speechPending=0; lastSpeechCancelAt=Date.now(); if('speechSynthesis' in window) speechSynthesis.cancel(); }
+function cancelVoice(){ speechGen++; speechPending=0; currentUtterance=null; lastSpeechCancelAt=Date.now(); if('speechSynthesis' in window) speechSynthesis.cancel(); }
 function voice(text, sound='none', opts={}) {
   if(navigator.vibrate) navigator.vibrate(sound==='final'?[150,70,150]:80);
   soundCue(sound);
   if(!timer.settings?.voice || coachSettings().mode==='off' || !('speechSynthesis' in window) || !text) return;
   if(opts.optional && speechBusy()) return; // cues never interrupt speech
   const gen=speechGen;
-  const sentences=String(text).match(/[^.!?…]+[.!?…]+["»)]?\s*|[^.!?…]+$/g)?.map(x=>x.trim()).filter(Boolean)||[String(text)];
+  // v80: ONE utterance for the whole announcement. v79 split it into
+  // per-sentence utterances queued back-to-back; iOS Safari speaks the
+  // first queued utterance ("Следующее упражнение — ...") and silently
+  // drops/pauses the rest of the queue, so the instruction never played.
   const speakAll=()=>{ if(gen!==speechGen) return;
     const voices=speechSynthesis.getVoices().filter((v)=>v.lang && v.lang.toLowerCase().startsWith('ru'));
     const preferred=['Milena','Katya','Elena','Irina','Google русский','Yuri'];
     const russian=preferred.map((name)=>voices.find((v)=>v.name.includes(name))).find(Boolean) || voices.find((v)=>/enhanced|premium|natural/i.test(v.name)) || voices[0];
-    sentences.forEach((sentence)=>{ const utterance=new SpeechSynthesisUtterance(sentence); utterance.lang='ru-RU'; utterance.rate=.92; utterance.pitch=1.05; if(russian) utterance.voice=russian;
-      speechPending++; const done=()=>{ if(gen===speechGen) speechPending=Math.max(0,speechPending-1); };
-      utterance.onend=done; utterance.onerror=done;
-      speechSynthesis.speak(utterance); }); // queue: no cancel() before phrases (iOS cut them off)
+    const utterance=new SpeechSynthesisUtterance(String(text).replace(/\s+/g,' ').trim());
+    utterance.lang='ru-RU'; utterance.rate=.92; utterance.pitch=1.05; if(russian) utterance.voice=russian;
+    currentUtterance=utterance; // retain ref: iOS/Chrome GC can kill unreferenced utterances mid-speech
+    speechPending++;
+    const done=()=>{ if(gen===speechGen){ speechPending=Math.max(0,speechPending-1); if(currentUtterance===utterance) currentUtterance=null; } };
+    utterance.onend=done; utterance.onerror=done;
+    try{ speechSynthesis.resume(); }catch(e){}
+    speechSynthesis.speak(utterance);
   };
-  const wait=150-(Date.now()-lastSpeechCancelAt);
+  const wait=250-(Date.now()-lastSpeechCancelAt);
   if(wait>0) setTimeout(speakAll,wait); else speakAll();
 }
 function isRest() { return timer.phase==='prep' || timer.phase==='short' || timer.phase==='long'; }
